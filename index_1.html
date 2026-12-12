@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رصد — المرحلتان الأولى والثانية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--nv:#102A43;--s1:#334E68;--s2:#486581;--bg:#F4F6F9;--bd:#D9E2EC;--mut:#627D98;--ok:#1E6B4B;--wa:#9C5700;--bad:#8B1E24;--info:#2B5C8A;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--nv);font:15px/1.6 "IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:var(--nv);color:#D9E2EC;position:sticky;top:0;height:100vh;overflow:auto;padding:18px 12px}
+.logo{display:flex;gap:10px;align-items:center;padding:0 8px 16px;border-bottom:1px solid #ffffff22;margin-bottom:8px}
+.logo b{font-size:28px;color:#fff;line-height:1}
+.logo small{display:block;font-size:11.5px;color:#9FB3C8;line-height:1.5}
+.navh{font-size:12px;color:#829AB1;padding:12px 12px 4px}
+.nav button{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;color:#BCCCDC;padding:9px 12px;border-radius:6px;cursor:pointer;text-align:start;min-height:40px}
+.nav button:hover{background:#ffffff14;color:#fff}
+.nav button[aria-current=true]{background:#fff;color:var(--nv);font-weight:600}
+.nav .c{font-size:12px;opacity:.8;font-variant-numeric:tabular-nums}
+.top{background:#fff;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px 24px;position:sticky;top:0;z-index:5}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.crumbs button{border:0;background:none;color:var(--s1);cursor:pointer;padding:2px;text-decoration:underline}
+.crumbs b{color:var(--nv)}
+.tr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,textarea{border:1px solid var(--bd);border-radius:6px;background:#fff;padding:6px 10px;min-height:40px}
+#role{min-width:min(340px,80vw);font-weight:500;border-color:var(--s2)}
+main{padding:22px 24px 48px;max-width:1440px}
+h1{font-size:23px;margin:0;line-height:1.4}h2{font-size:16.5px;margin:0;color:var(--s1)}
+.sub{color:var(--mut);margin:4px 0 0}
+.ctx{font-size:13px;color:var(--s2);margin-top:4px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:16px}
+.hd{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:end;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px;margin-bottom:14px}
+.kpi{border-top:3px solid var(--nv);text-align:start;cursor:pointer;width:100%}
+.kpi:hover{border-color:var(--s2)}
+.kpi .l{color:var(--mut);font-size:13px;display:block}.kpi .v{display:block;font-size:25px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}.kpi .d{font-size:13px;color:var(--s2);display:flex;flex-wrap:wrap;gap:4px}
+.kpi small{font-size:15px;font-weight:500}
+.kpi.ok{border-top-color:var(--ok)}.kpi.wa{border-top-color:var(--wa)}.kpi.bad{border-top-color:var(--bad)}
+.b{display:inline-block;padding:0 8px;border-radius:4px;font-size:12.5px;font-weight:600;border:1px solid;white-space:nowrap;line-height:1.8}
+.b-ok{color:var(--ok);background:#E6F2EC;border-color:#B7D8C7}.b-wa{color:var(--wa);background:#FBF1E3;border-color:#EBCFA5}.b-bad{color:var(--bad);background:#F8E7E8;border-color:#E2B6B9}.b-info{color:var(--info);background:#E8F0F8;border-color:#BCD0E5}.b-n{color:var(--s1);background:#F0F4F8;border-color:var(--bd)}
+.btn{border:1px solid var(--nv);background:var(--nv);color:#fff;border-radius:6px;padding:6px 14px;min-height:38px;cursor:pointer;font-weight:600}
+.btn.s{background:#fff;color:var(--s1);border-color:var(--bd)}
+.rn{border:1px solid var(--bd);background:#fff;color:var(--s1);border-radius:5px;cursor:pointer;font-size:12px;line-height:1;padding:3px 6px;margin-inline-start:6px;vertical-align:middle}.rn:hover{background:#E8F0F8;border-color:var(--s2)}
+.acts{display:flex;gap:4px;flex-wrap:wrap}.acts .btn{min-height:30px;padding:2px 8px;font-size:12.5px}
+tr.arc td{background:#F7F8FA;color:#52606D}
+.b-arc{color:#52606D;background:#EEF1F4;border-color:#C9D2DC}
+.blk{margin:8px 0 0;padding-inline-start:20px;color:var(--bad)}.blk li{margin:4px 0}
+.btn.lock{background:#fff;color:#9FB3C8;border:1px dashed #9FB3C8}
+.btn.dg{background:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:32px;padding:3px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.flt{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-bottom:1px solid var(--bd);background:#FAFBFC;border-radius:8px 8px 0 0}
+.flt input{flex:1 1 240px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#F0F4F8;color:var(--s1);text-align:start;border-bottom:1px solid var(--bd);white-space:nowrap;padding:0}
+th button{border:0;background:none;width:100%;text-align:start;padding:9px 10px;cursor:pointer;font-weight:600;color:inherit}
+th button i{font-style:normal;color:var(--mut);font-size:11px;margin-inline-start:4px}
+td{padding:9px 10px;border-bottom:1px solid #E8EEF3;vertical-align:top}
+tbody tr:hover td{background:#F8FAFC}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{min-height:32px;padding:2px 6px;font-size:13px}
+.lk{border:0;background:none;color:var(--s1);cursor:pointer;text-decoration:underline;font-weight:600;padding:0;text-align:start}
+.cnt{padding:8px 12px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.bar{height:7px;background:#E4EBF1;border-radius:4px;overflow:hidden;margin-top:4px;min-width:70px}.bar i{display:block;height:100%;background:var(--s2)}.bar i.bad{background:var(--bad)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:9px 0;border-bottom:1px solid #E8EEF3}
+.pr .bar{grid-column:1/-1}
+.lg{padding:9px 0;border-bottom:1px solid #E8EEF3;font-size:14px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-top:18px;overflow-x:auto}
+.tabs button{border:1px solid transparent;border-bottom:0;background:none;padding:9px 16px;cursor:pointer;border-radius:6px 6px 0 0;color:var(--s2);flex:none}
+.tabs button[aria-selected=true]{background:#fff;border-color:var(--bd);color:var(--nv);font-weight:600;margin-bottom:-1px}
+.meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:12px 18px}
+.meta span{display:block;color:var(--mut);font-size:12.5px}
+.meta b{font-variant-numeric:tabular-nums}
+.ucard+.ucard{margin-top:12px}
+.asg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)) auto;gap:8px;align-items:end;margin-top:10px}
+.fl{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.fl>*{color:var(--nv)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--bd);border-radius:4px;padding:2px 8px;font-size:13px;background:#F8FAFC}
+.chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-size:17px;line-height:1;padding:0 4px}
+.denied{border:1px solid #E2B6B9;background:#F8E7E8;color:var(--bad);border-radius:8px;padding:16px}
+#modal{position:fixed;inset:0;background:#102A4399;display:grid;place-items:center;padding:16px;z-index:20}
+#modal[hidden]{display:none}
+.dlg{background:#fff;border-radius:8px;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;border-top:4px solid var(--nv)}
+.dh{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.db{padding:16px 18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.fg .w{grid-column:1/-1}
+.err{color:var(--bad);font-size:13.5px;min-height:1.3em;margin-top:10px}
+#toast{position:fixed;bottom:18px;left:18px;color:#fff;background:var(--ok);padding:11px 16px;border-radius:6px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:30;max-width:min(460px,90vw);box-shadow:0 6px 20px #102a4333}
+#toast.on{opacity:1;transform:none}#toast.err{background:var(--bad)}#toast.wa{background:var(--wa)}
+.alert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid #E2B6B9;background:#F8E7E8;color:var(--bad);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.alert.wa{border-color:#EBCFA5;background:#FBF1E3;color:var(--wa)}.alert.in{border-color:#BCD0E5;background:#E8F0F8;color:var(--info)}
+.bar i.wa{background:var(--wa)}.bar i.ok{background:var(--ok)}.bar i.info{background:var(--s2)}.bar i.n{background:#9FB3C8}
+.mail{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);min-height:520px;padding:0;overflow:hidden}
+.mlist{border-inline-end:1px solid var(--bd);overflow:auto;max-height:70vh}
+.mi{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid #E8EEF3;background:#fff;padding:10px 14px;cursor:pointer;border-inline-start:3px solid transparent}
+.mi:hover{background:#F8FAFC}.mi.on{background:#E8F0F8}.mi.un{border-inline-start-color:var(--info)}.mi.un .ms{font-weight:700}
+.mi .ms{display:block}.mi .mx{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mview{padding:18px;overflow:auto;max-height:70vh}
+.mbody{white-space:pre-wrap;line-height:1.9;margin-top:12px}
+.thr{border-inline-start:3px solid var(--bd);padding:8px 12px;margin-top:10px;background:#FAFBFC;font-size:14px}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftabs button{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:6px 14px;min-height:38px;cursor:pointer}
+.ftabs button[aria-pressed=true]{background:var(--nv);color:#fff;border-color:var(--nv)}
+.ann{border-inline-start:4px solid var(--s2)}.ann.p-مهم{border-inline-start-color:var(--wa)}.ann.p-عاجل{border-inline-start-color:var(--bad)}.ann+.ann{margin-top:12px}
+.rcp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:4px 12px;max-height:230px;overflow:auto;border:1px solid var(--bd);border-radius:6px;padding:8px 10px}
+.rcp label{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--nv)}
+.rcp .g{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--s1);margin-top:4px;font-size:13px}
+.tl{list-style:none;margin:8px 0 0;padding:0}.tl li{border-inline-start:2px solid var(--bd);padding:4px 14px 10px;position:relative;font-size:14px}
+.tl li::before{content:"";position:absolute;inset-inline-start:-6px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--s2)}
+.docs{list-style:none;padding:0;margin:6px 0 0;font-size:13.5px}.docs li{padding:4px 0;border-bottom:1px solid #E8EEF3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.sec2{margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
+@media(max-width:960px){.mail{grid-template-columns:minmax(0,1fr)}.mlist{border-inline-end:0;border-bottom:1px solid var(--bd);max-height:320px}}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:10px}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{flex:none;width:auto}.navh{display:none}.logo{padding-bottom:8px}.g2{grid-template-columns:minmax(0,1fr)}.top{position:static;padding:10px 14px}main{padding:16px 14px 40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#9FB3C8" stroke-width="2"/><circle cx="20" cy="20" r="10" fill="none" stroke="#9FB3C8" stroke-width="1.5" opacity=".6"/><path d="M20 20 L33 11" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+  <div><b>رصد</b><small>الإدارة العامة لفحص العقود<br>ومتابعة تنفيذ المشاريع</small></div></div>
+  <nav class="nav" id="nav" aria-label="أقسام المنظومة"></nav>
+</aside>
+<div>
+  <header class="top">
+    <nav class="crumbs" id="crumbs" aria-label="مسار التنقل"></nav>
+    <div class="tr">
+      <label class="tr" style="font-size:13px;color:var(--mut)">المستخدم الحالي <select id="role" aria-label="تبديل المستخدم والدور"></select></label>
+      <button class="btn s" data-act="reset">إعادة تعيين البيانات التجريبية</button>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+</div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('ar-u-nu-latn');
+const num=v=>nf.format(Math.round(+v||0));
+const mny=v=>{v=+v||0;const a=Math.abs(v);return (v<0?'−':'')+(a>=1e6?nf.format(+(a/1e6).toFixed(2))+' مليون':nf.format(a))+' د.'};
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return dstr(d)};
+const ago=n=>addD(today(),-n);
+const agoT=(n,h)=>{const d=new Date();d.setDate(d.getDate()-n);d.setHours(h||10,0,0,0);return d.getTime()};
+const ts=t=>new Date(t).toLocaleString('ar-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const dayW=n=>n===1?'يوم واحد':n===2?'يومان':n>=3&&n<=10?`${num(n)} أيام`:`${num(n)} يوماً`;
+
+/* ===== الهيكل التنظيمي والمستخدمون ===== */
+const DEPTS={d1:'إدارة فحص العقود',d2:'إدارة متابعة المشروعات',d3:'إدارة الدفعات'};
+const DN={ga:'الإدارة العامة',sec:'الأمانة الإدارية',...DEPTS};
+const USERS=[
+ {id:'u1',name:'أ. عبدالله الراشد',role:'gm',title:'المدير العام'},
+ {id:'u2',name:'أ. منى الحربي',role:'sec',title:'الأمانة الإدارية'},
+ {id:'u3',name:'م. خالد السالم',role:'mgr',dept:'d1',title:'مدير إدارة فحص العقود'},
+ {id:'u4',name:'م. سارة العتيبي',role:'mgr',dept:'d2',title:'مدير إدارة متابعة المشروعات'},
+ {id:'u5',name:'أ. فهد القحطاني',role:'mgr',dept:'d3',title:'مدير إدارة الدفعات'},
+ {id:'u6',name:'م. ريم الزهراني',role:'staff',dept:'d1',title:'موظف فني 1'},
+ {id:'u7',name:'أ. ماجد الدوسري',role:'staff',dept:'d1',title:'عضو متابعة 1'},
+ {id:'u8',name:'م. نورة الشمري',role:'staff',dept:'d2',title:'موظف فني 2'},
+ {id:'u9',name:'أ. يوسف المطيري',role:'staff',dept:'d2',title:'عضو متابعة 2'},
+ {id:'u10',name:'أ. هند الغامدي',role:'staff',dept:'d3',title:'موظف فني 3'},
+ {id:'u11',name:'أ. تركي العنزي',role:'staff',dept:'d3',title:'عضو متابعة 3'}];
+const U=id=>USERS.find(u=>u.id===id)||{name:'—',role:'',title:''};
+const uLabel=u=>u.dept?`${u.title} — ${DEPTS[u.dept]}`:u.title;
+const deptOf=l=>{const u=U(l.uid);return u.dept||(u.role==='sec'?'sec':'ga')};
+
+/* ===== القوائم والحالات ===== */
+const PST=['قيد الطرح','قيد التنفيذ','متعثر','قيد الاستلام','مكتمل'],CST=['قيد الفحص','سارٍ','موقوف','منتهٍ','مرفوض'],PAYST=['قيد التدقيق','معتمدة','مصروفة','مرفوضة'],COST=['مقترح','قيد الفحص','معتمد','مرفوض'],VST=['مفتوحة','قيد المعالجة','مغلقة'],RST=['بانتظار المراجعة','تمت المراجعة','لا يتطلب'];
+const VK=['تأخر عن الجدول الزمني','عدم مطابقة المواصفات','اشتراطات السلامة','مستندات ناقصة','تجاوز بالتعاقد من الباطن','مخالفة مالية'],SEV=['بسيطة','متوسطة','جسيمة'];
+const APST=['بانتظار المستندات','ضمن المهلة','تنبيه مبكر','متأخر','معتمد','مرفوض'],TST=['جديد','قيد التنفيذ','متأخر','منجز','ملغى'],PRI=['عادي','مهم','عاجل'];
+const STL={project:PST,contract:CST,payment:PAYST,co:COST,violation:VST,log:RST,approval:APST,task:TST};
+const STF={log:l=>rst(l),approval:c=>apInfo(c).k,task:k=>tSt(k)};
+const TL={rename:'تعديل اسم كيان',assign:'صلاحيات المتابعة',deny:'إجراء خارج الصلاحية',approval:'دورة اعتماد العقد',ann:'إعلان داخلي',task:'تكليف'};
+const PL={log:'سجل الإجراءات',approval:'اعتماد العقود',task:'التكليفات',perms:'صلاحيات المتابعة',msgs:'المراسلات الداخلية',ann:'الإعلانات الإدارية'};
+const TONE={'قيد التنفيذ':'info','سارٍ':'ok','مكتمل':'ok','قيد الاستلام':'info','متعثر':'bad','موقوف':'bad','قيد الفحص':'wa','قيد التدقيق':'wa','معتمدة':'ok','مصروفة':'ok','مرفوضة':'bad','معتمد':'ok','مرفوض':'bad','مفتوحة':'bad','قيد المعالجة':'wa','مغلقة':'ok','متوسطة':'wa','جسيمة':'bad','بانتظار المراجعة':'wa','تمت المراجعة':'ok','جديد':'info','منجز':'ok','متأخر':'bad','عاجل':'bad','مهم':'wa','تنبيه مبكر':'wa','ضمن المهلة':'info','للمتابعة':'wa','تمت المتابعة':'ok'};
+const bd=s=>`<span class="b b-${TONE[s]||'n'}">${esc(s)}</span>`;
+const TYPES={
+ ministry:{l:'وزارة',pl:'الوزارات',col:'ministries',d:0,f:[['name','اسم الوزارة','text',1],['code','الرمز المختصر','text']]},
+ entity:{l:'جهة تابعة',pl:'الجهات التابعة',col:'entities',d:1,f:[['name','اسم الجهة','text',1],['kind','نوع الجهة','sel',1,['هيئة','مؤسسة','صندوق','إدارة','مركز']]]},
+ project:{l:'مشروع',pl:'المشاريع',col:'projects',d:2,f:[['name','اسم المشروع','text',1],['location','الموقع','text'],['budget','الميزانية المعتمدة (دينار)','num',1],['progress','نسبة الإنجاز %','num'],['start','تاريخ البدء','date',1],['end','تاريخ الانتهاء المخطط','date',1],['status','الحالة','sel',1,PST]]},
+ contract:{l:'عقد',pl:'العقود',col:'contracts',d:3,f:[['no','رقم العقد','text',1],['title','موضوع العقد','text',1],['contractor','المقاول / المورد','text',1],['value','قيمة العقد (دينار)','num',1],['start','تاريخ البدء','date',1],['end','تاريخ الانتهاء','date',1],['recv','تاريخ الاستلام الفعلي للعقد','date'],['docs','مستندات العقد — تبدأ مهلة الاعتماد (30 يوماً) من تاريخ الاستلام عند إرفاقها','file']]},
+ payment:{l:'دفعة',pl:'الدفعات',col:'payments',d:4,f:[['no','رقم المستخلص','text',1],['title','بيان الدفعة','text',1],['amount','المبلغ (دينار)','num',1],['date','تاريخ التقديم','date',1],['progress','نسبة الإنجاز المصاحبة %','num'],['status','الحالة','sel',1,PAYST]]},
+ co:{l:'أمر تعديل',pl:'أوامر التعديل',col:'cos',d:4,f:[['no','رقم الأمر','text',1],['title','عنوان أمر التعديل','text',1],['value','الأثر المالي بالدينار (سالب للتخفيض)','sgn',1],['days','التمديد الزمني (يوم)','num'],['status','الحالة','sel',1,COST],['reason','المبرر','area',1]]},
+ violation:{l:'مخالفة',pl:'المخالفات',col:'violations',d:4,f:[['title','عنوان المخالفة','text',1],['kind','نوع المخالفة','sel',1,VK],['severity','الجسامة','sel',1,SEV],['date','تاريخ الرصد','date',1],['status','الحالة','sel',1,VST],['desc','وصف المخالفة','area',1]]}};
+const NK={ministry:'name',entity:'name',project:'name',contract:'title',payment:'title',co:'title',violation:'title'};
+const NL={ministry:'اسم الوزارة',entity:'اسم الجهة التابعة',project:'اسم المشروع',contract:'عنوان العقد',payment:'بيان الدفعة',co:'عنوان أمر التعديل',violation:'عنوان المخالفة'};
+const T0={o1:'إضافة عبّارات تصريف مياه الأمطار',o2:'تعديل مسار التقاطع الشمالي',o3:'حذف بند الأسوار الخارجية',o4:'إضافة وحدة عناية مركزة لحديثي الولادة',o5:'معالجة التربة غير المطابقة',o6:'عزل أسطح تسع مدارس',o7:'زيادة عدد معامل العلوم والحاسب',o8:'تعميق أساسات الركيزة الثالثة',o9:'استبعاد جهاز تحليل مكرر',
+ v1:'تأخر أعمال طبقة الأساس — المقطع الثالث',v2:'ضعف مقاومة الخرسانة في مدرستين',v3:'انحراف نسبة الإنجاز عن المخطط',v4:'غياب لوحات السلامة — الموقع (ب)',v5:'نقص شهادات منشأ المواد',v6:'مقاول باطن دون موافقة مسبقة',v7:'تأخر تقديم خطاب الضمان النهائي',v8:'أجهزة حاسب دون المواصفة المعتمدة',v9:'تأخر توريد وحدة التبريد'};
+function fillTitles(o){
+  o.payments.forEach(y=>{if(!y.title){const c=o.contracts.find(x=>x.id===y.contractId);y.title=y.no+(c?' — '+c.title:'')}});
+  o.cos.forEach(x=>{if(!x.title)x.title=T0[x.id]||String(x.reason||x.no).slice(0,60)});
+  o.violations.forEach(x=>{if(!x.title)x.title=T0[x.id]||x.kind});
+  return o;
+}
+const LVL={ministry:0,entity:1,project:2,contract:3,payment:3,co:3,violation:3,log:3,approval:3,task:0};
+
+/* ===== البيانات التجريبية ===== */
+const SEED0=()=>({seq:300,
+ ministries:[{id:'m1',name:'وزارة الأشغال العامة والإسكان',code:'أشغال'},{id:'m2',name:'وزارة الصحة',code:'صحة'},{id:'m3',name:'وزارة التربية والتعليم',code:'تعليم'}],
+ entities:[{id:'e1',ministryId:'m1',name:'هيئة الطرق والجسور',kind:'هيئة'},{id:'e2',ministryId:'m1',name:'صندوق الإسكان الوطني',kind:'صندوق'},{id:'e3',ministryId:'m2',name:'إدارة المستشفيات الحكومية',kind:'إدارة'},{id:'e4',ministryId:'m2',name:'المركز الوطني للمختبرات',kind:'مركز'},{id:'e5',ministryId:'m3',name:'هيئة الأبنية المدرسية',kind:'هيئة'},{id:'e6',ministryId:'m3',name:'الإدارة العامة للتجهيزات التعليمية',kind:'إدارة'}],
+ projects:[
+  {id:'p1',entityId:'e1',name:'طريق الساحل الدائري — المرحلة الثانية',location:'القطاع الساحلي، 38 كم',budget:86000000,start:'2025-03-01',end:'2027-08-31',progress:42,status:'قيد التنفيذ'},
+  {id:'p2',entityId:'e1',name:'جسر وادي الحمر',location:'الطريق الإقليمي 7',budget:34500000,start:'2026-02-15',end:'2027-12-30',progress:18,status:'قيد التنفيذ'},
+  {id:'p3',entityId:'e2',name:'مشروع 500 وحدة سكنية — الضاحية الشمالية',location:'الضاحية الشمالية',budget:120000000,start:'2024-09-01',end:'2027-03-31',progress:63,status:'قيد التنفيذ'},
+  {id:'p4',entityId:'e3',name:'توسعة مستشفى الولادة المركزي (120 سريراً)',location:'المدينة الطبية',budget:58000000,start:'2025-05-10',end:'2027-01-31',progress:71,status:'قيد التنفيذ'},
+  {id:'p5',entityId:'e4',name:'تجهيز المختبر المرجعي الوطني',location:'مقر المركز',budget:14200000,start:'2025-10-01',end:'2026-12-31',progress:90,status:'قيد الاستلام'},
+  {id:'p6',entityId:'e5',name:'إنشاء 12 مدرسة نموذجية',location:'المحافظات الجنوبية',budget:72000000,start:'2025-06-01',end:'2027-06-30',progress:35,status:'متعثر'},
+  {id:'p7',entityId:'e5',name:'تأهيل وترميم 40 مدرسة قائمة',location:'المحافظات الشمالية',budget:32000000,start:'2026-10-01',end:'2027-09-30',progress:4,status:'قيد التنفيذ'},
+  {id:'p8',entityId:'e6',name:'توريد معامل العلوم والحاسب لـ 60 مدرسة',location:'المدارس الثانوية',budget:21000000,start:'2026-04-01',end:'2027-04-30',progress:55,status:'قيد التنفيذ'}],
+ contracts:[
+  {id:'c1',projectId:'p1',no:'ع-2025/114',title:'تنفيذ أعمال الطريق والعبّارات',contractor:'شركة الأفق للمقاولات العامة',value:79400000,start:'2025-03-01',end:'2027-08-31',status:'سارٍ'},
+  {id:'c2',projectId:'p1',no:'ع-2025/131',title:'الإشراف الهندسي',contractor:'مكتب الركائز للاستشارات الهندسية',value:3900000,start:'2025-03-01',end:'2027-09-30',status:'سارٍ'},
+  {id:'c3',projectId:'p2',no:'ع-2026/022',title:'إنشاء الجسر والمداخل',contractor:'مجموعة البنيان المتحد',value:31800000,start:'2026-02-15',end:'2027-12-30',status:'سارٍ'},
+  {id:'c4',projectId:'p3',no:'ع-2024/310',title:'إنشاء الوحدات السكنية (الحزمة أ)',contractor:'شركة المسار الحديث',value:64000000,start:'2024-09-01',end:'2027-03-31',status:'سارٍ'},
+  {id:'c5',projectId:'p3',no:'ع-2024/311',title:'البنية التحتية والطرق الداخلية',contractor:'شركة الأفق للمقاولات العامة',value:41000000,start:'2024-10-15',end:'2026-12-31',status:'سارٍ'},
+  {id:'c6',projectId:'p4',no:'ع-2025/057',title:'أعمال التوسعة الإنشائية',contractor:'شركة الشفاء للإنشاءات الطبية',value:46500000,start:'2025-05-10',end:'2026-12-31',status:'سارٍ'},
+  {id:'c7',projectId:'p4',no:'ع-2025/089',title:'توريد وتركيب الأجهزة الطبية',contractor:'المؤسسة المتحدة للتجهيزات الطبية',value:9800000,start:'2025-11-01',end:'2027-01-31',status:'قيد الفحص'},
+  {id:'c8',projectId:'p5',no:'ع-2025/140',title:'توريد وتركيب أجهزة المختبر',contractor:'شركة الدقة للأنظمة المخبرية',value:13600000,start:'2025-10-01',end:'2026-12-31',status:'سارٍ'},
+  {id:'c9',projectId:'p6',no:'ع-2025/201',title:'تصميم وإنشاء 12 مدرسة',contractor:'مجموعة الصرح للمقاولات',value:68700000,start:'2025-06-01',end:'2027-06-30',status:'سارٍ'},
+  {id:'c10',projectId:'p8',no:'ع-2026/045',title:'توريد وتركيب معامل الحاسب والعلوم',contractor:'شركة المعرفة للتجهيزات التعليمية',value:19900000,start:'2026-04-01',end:'2027-04-30',status:'سارٍ'},
+  {id:'c11',projectId:'p7',no:'ع-2026/090',title:'أعمال الترميم والتأهيل — الحزمة الأولى',contractor:'مؤسسة البناء الراسخ للمقاولات',value:28500000,start:'2026-10-01',end:'2027-09-30',status:'قيد الفحص'}],
+ payments:[
+  {id:'y1',contractId:'c1',projectId:'p1',no:'مستخلص 1',amount:11900000,date:'2025-09-15',progress:15,status:'مصروفة'},
+  {id:'y2',contractId:'c1',projectId:'p1',no:'مستخلص 2',amount:9500000,date:'2026-03-10',progress:27,status:'مصروفة'},
+  {id:'y3',contractId:'c1',projectId:'p1',no:'مستخلص 3',amount:8700000,date:'2026-11-20',progress:40,status:'قيد التدقيق'},
+  {id:'y4',contractId:'c2',projectId:'p1',no:'مستخلص 4',amount:390000,date:'2026-11-30',progress:40,status:'معتمدة'},
+  {id:'y5',contractId:'c3',projectId:'p2',no:'مستخلص 1',amount:4770000,date:'2026-09-30',progress:15,status:'معتمدة'},
+  {id:'y6',contractId:'c4',projectId:'p3',no:'مستخلص 5',amount:7600000,date:'2026-10-28',progress:62,status:'قيد التدقيق'},
+  {id:'y7',contractId:'c5',projectId:'p3',no:'مستخلص 4',amount:6100000,date:'2026-08-14',progress:55,status:'مصروفة'},
+  {id:'y8',contractId:'c6',projectId:'p4',no:'مستخلص 6',amount:5200000,date:'2026-11-05',progress:70,status:'معتمدة'},
+  {id:'y9',contractId:'c8',projectId:'p5',no:'مستخلص 2',amount:4080000,date:'2026-12-02',progress:90,status:'قيد التدقيق'},
+  {id:'y10',contractId:'c9',projectId:'p6',no:'مستخلص 3',amount:6300000,date:'2026-07-19',progress:33,status:'مرفوضة'},
+  {id:'y11',contractId:'c11',projectId:'p7',no:'الدفعة المقدمة',amount:2850000,date:'2026-11-15',progress:0,status:'قيد التدقيق'},
+  {id:'y12',contractId:'c10',projectId:'p8',no:'مستخلص 1',amount:3980000,date:'2026-08-30',progress:20,status:'مصروفة'},
+  {id:'y13',contractId:'c10',projectId:'p8',no:'مستخلص 2',amount:4400000,date:'2026-11-29',progress:52,status:'قيد التدقيق'}],
+ cos:[
+  {id:'o1',contractId:'c1',projectId:'p1',no:'أمر تعديل 01',value:2450000,days:60,reason:'إضافة عبّارات تصريف مياه الأمطار عند الكيلو 14',status:'معتمد'},
+  {id:'o2',contractId:'c1',projectId:'p1',no:'أمر تعديل 02',value:1100000,days:0,reason:'تعديل مسار التقاطع الشمالي بناءً على طلب الجهة',status:'قيد الفحص'},
+  {id:'o3',contractId:'c4',projectId:'p3',no:'أمر تعديل 01',value:-850000,days:0,reason:'حذف بند الأسوار الخارجية لنقله إلى عقد البنية التحتية',status:'معتمد'},
+  {id:'o4',contractId:'c6',projectId:'p4',no:'أمر تعديل 01',value:3700000,days:90,reason:'إضافة وحدة عناية مركزة لحديثي الولادة',status:'قيد الفحص'},
+  {id:'o5',contractId:'c9',projectId:'p6',no:'أمر تعديل 01',value:5200000,days:120,reason:'معالجة تربة غير مطابقة في أربعة مواقع',status:'مقترح'},
+  {id:'o6',contractId:'c11',projectId:'p7',no:'أمر تعديل 01',value:1250000,days:30,reason:'إضافة أعمال عزل الأسطح لتسع مدارس',status:'مقترح'},
+  {id:'o7',contractId:'c10',projectId:'p8',no:'أمر تعديل 01',value:640000,days:21,reason:'زيادة عدد المعامل من 60 إلى 64 معملاً',status:'قيد الفحص'},
+  {id:'o8',contractId:'c3',projectId:'p2',no:'أمر تعديل 01',value:900000,days:45,reason:'تعميق أساسات الركيزة الثالثة وفق تقرير التربة',status:'قيد الفحص'},
+  {id:'o9',contractId:'c8',projectId:'p5',no:'أمر تعديل 01',value:-320000,days:0,reason:'استبعاد جهاز تحليل مكرر من جدول التوريد',status:'معتمد'}],
+ violations:[
+  {id:'v1',contractId:'c1',projectId:'p1',kind:'تأخر عن الجدول الزمني',severity:'متوسطة',date:'2026-10-12',desc:'تأخر 45 يوماً في أعمال طبقة الأساس للمقطع الثالث',status:'قيد المعالجة'},
+  {id:'v2',contractId:'c9',projectId:'p6',kind:'عدم مطابقة المواصفات',severity:'جسيمة',date:'2026-11-03',desc:'نتائج اختبار مكعبات الخرسانة دون المقاومة المطلوبة في مدرستين',status:'مفتوحة'},
+  {id:'v3',contractId:'c9',projectId:'p6',kind:'تأخر عن الجدول الزمني',severity:'جسيمة',date:'2026-11-25',desc:'نسبة الإنجاز الفعلية 35% مقابل 58% مخططة',status:'مفتوحة'},
+  {id:'v4',contractId:'c4',projectId:'p3',kind:'اشتراطات السلامة',severity:'بسيطة',date:'2026-06-02',desc:'غياب لوحات السلامة والتحذير في الموقع (ب)',status:'مغلقة'},
+  {id:'v5',contractId:'c6',projectId:'p4',kind:'مستندات ناقصة',severity:'بسيطة',date:'2026-12-01',desc:'عدم تقديم شهادات المنشأ لبعض المواد الموردة',status:'مفتوحة'},
+  {id:'v6',contractId:'c3',projectId:'p2',kind:'تجاوز بالتعاقد من الباطن',severity:'متوسطة',date:'2026-11-18',desc:'تشغيل مقاول باطن دون موافقة مسبقة من الجهة',status:'قيد المعالجة'},
+  {id:'v7',contractId:'c11',projectId:'p7',kind:'مستندات ناقصة',severity:'بسيطة',date:'2026-11-20',desc:'تأخر تقديم خطاب الضمان النهائي',status:'مفتوحة'},
+  {id:'v8',contractId:'c10',projectId:'p8',kind:'عدم مطابقة المواصفات',severity:'متوسطة',date:'2026-11-09',desc:'أجهزة حاسب بمعالج أقل من المواصفة المعتمدة في الشحنة الأولى',status:'قيد المعالجة'},
+  {id:'v9',contractId:'c8',projectId:'p5',kind:'تأخر عن الجدول الزمني',severity:'بسيطة',date:'2026-09-14',desc:'تأخر توريد وحدة التبريد 20 يوماً',status:'مغلقة'}],
+ assignments:[
+  {id:'a1',userId:'u6',level:'project',targetId:'p1',by:'u3',date:'2026-09-01'},
+  {id:'a2',userId:'u6',level:'entity',targetId:'e3',by:'u3',date:'2026-09-01'},
+  {id:'a3',userId:'u7',level:'ministry',targetId:'m3',by:'u3',date:'2026-10-04'},
+  {id:'a4',userId:'u8',level:'entity',targetId:'e1',by:'u4',date:'2026-08-20'},
+  {id:'a5',userId:'u9',level:'project',targetId:'p6',by:'u4',date:'2026-08-20'},
+  {id:'a6',userId:'u9',level:'project',targetId:'p8',by:'u4',date:'2026-11-02'},
+  {id:'a7',userId:'u10',level:'ministry',targetId:'m1',by:'u5',date:'2026-07-15'},
+  {id:'a8',userId:'u11',level:'project',targetId:'p5',by:'u5',date:'2026-10-20'}],
+ log:[
+  {id:'l1',t:Date.parse('2026-11-20T09:12:00'),uid:'u5',act:'إنشاء',type:'payment',label:'مستخلص 3 — ع-2025/114',projectId:'p1'},
+  {id:'l2',t:Date.parse('2026-11-25T13:40:00'),uid:'u4',act:'إنشاء',type:'violation',label:'تأخر عن الجدول الزمني — ع-2025/201',projectId:'p6',rev:{by:'u2',t:Date.parse('2026-11-26T08:30:00'),note:'أُحيلت للمدير العام للعلم.'}},
+  {id:'l3',t:Date.parse('2026-11-30T11:05:00'),uid:'u1',act:'تعديل حالة',type:'project',label:'إنشاء 12 مدرسة نموذجية: قيد التنفيذ ← متعثر',projectId:'p6'},
+  {id:'l4',t:Date.parse('2026-12-01T12:15:00'),uid:'u3',act:'إنشاء',type:'violation',label:'مستندات ناقصة — ع-2025/057',projectId:'p4'},
+  {id:'l5',t:Date.parse('2026-12-02T14:30:00'),uid:'u2',act:'إنشاء',type:'payment',label:'مستخلص 2 — ع-2025/140',projectId:'p5'},
+  {id:'l6',t:Date.parse('2026-12-03T10:00:00'),uid:'u4',act:'منح صلاحية',type:'assign',label:'أ. يوسف المطيري ← المشروع: توريد معامل العلوم والحاسب لـ 60 مدرسة',dept:'d2',projectId:'p8'},
+  {id:'l7',t:Date.parse('2026-12-04T08:45:00'),uid:'u5',act:'تعديل حالة',type:'payment',label:'مستخلص 6 — ع-2025/057: قيد التدقيق ← معتمدة',projectId:'p4',rev:{by:'u2',t:Date.parse('2026-12-04T12:10:00'),note:''}},
+  {id:'l8',t:Date.parse('2026-12-06T10:20:00'),uid:'u3',act:'إنشاء',type:'contract',label:'ع-2026/090 — أعمال الترميم والتأهيل',projectId:'p7'}]});
+const dc=(d,by)=>{const t=Date.parse(d+'T10:00:00');return[{n:'نسخة العقد الموقعة.pdf',sz:2400000,at:t,by},{n:'خطاب الضمان النهائي.pdf',sz:640000,at:t,by},{n:'جدول الكميات المسعّر.xlsx',sz:310000,at:t,by}]};
+const apOK=(recv,at,by)=>({st:'approved',recv,docs:dc(recv,'u2'),at:Date.parse(at+'T11:30:00'),by,note:'استوفى العقد المتطلبات النظامية.'});
+function SEED(){
+ const o=SEED0();
+ const A={c1:apOK('2025-02-01','2025-02-20','u3'),c2:apOK('2025-02-05','2025-02-26','u3'),c3:apOK('2026-01-10','2026-02-05','u3'),c4:apOK('2024-08-01','2024-08-25','u1'),c5:apOK('2024-09-10','2024-10-08','u3'),c6:apOK('2025-04-01','2025-04-28','u3'),c8:apOK('2025-09-01','2025-09-25','u3'),c9:apOK('2025-05-02','2025-05-30','u3'),c10:apOK('2026-03-01','2026-03-24','u3'),
+  c7:{st:'pending',recv:ago(24),docs:dc(ago(24),'u2')},c11:{st:'pending',recv:ago(41),docs:dc(ago(41),'u3')}};
+ o.contracts.forEach(c=>c.ap=A[c.id]);
+ o.contracts.push(
+  {id:'c12',projectId:'p2',no:'ع-2026/131',title:'الإشراف الهندسي على إنشاء الجسر',contractor:'مكتب المعمار للاستشارات الهندسية',value:2100000,start:ago(5),end:'2027-12-30',status:'قيد الفحص',ap:{st:'pending',recv:ago(9),docs:dc(ago(9),'u2')}},
+  {id:'c13',projectId:'p3',no:'ع-2026/140',title:'توريد وتركيب المصاعد',contractor:'شركة الارتقاء للمصاعد',value:5400000,start:ago(2),end:'2027-06-30',status:'قيد الفحص',ap:{st:'pending',recv:'',docs:[]}},
+  {id:'c14',projectId:'p4',no:'ع-2026/101',title:'التشغيل والصيانة لمدة سنتين',contractor:'شركة الرعاية للخدمات الفنية',value:7200000,start:ago(35),end:'2028-12-31',status:'مرفوض',ap:{st:'rejected',recv:ago(35),docs:dc(ago(35),'u3'),at:agoT(3,13),by:'u3',note:'عدم تقديم شهادة التصنيف المطلوبة للمقاول.'}});
+ o.log.push(
+  {id:'l9',t:agoT(4,10),uid:'u3',act:'تكليف',type:'task',label:'مذكرة بأسباب تأخر اعتماد عقد الترميم ← أ. ماجد الدوسري',projectId:'p7',dept:'d1'},
+  {id:'l11',t:agoT(2,12),uid:'u4',act:'أرشفة',type:'violation',op:'arc',ref:'violation:v4',label:'غياب لوحات السلامة — الموقع (ب) — المرجع: v4',reason:'مخالفة مغلقة منذ يونيو ومعالجتها موثقة؛ تُرحَّل إلى الأرشيف.',projectId:'p3',dept:'d2'},
+  {id:'l10',t:agoT(3,13),uid:'u3',act:'رفض عقد',type:'approval',label:'ع-2026/101 — بعد 32 يوماً من الاستلام (متأخر يومان)',projectId:'p4'});
+ o.msgs=[
+  {id:'g1',from:'u1',to:['u3','u4','u5','u2'],subj:'متابعة العقود المتجاوزة لمهلة الاعتماد',body:'الزملاء الكرام،\nيُرجى حصر العقود التي تجاوزت مهلة الـ 30 يوماً دون قرار، ورفع مذكرة بأسباب التأخير والإجراء المقترح لكل عقد خلال يومي عمل.\n\nمع التقدير،\nالمدير العام',t:agoT(2,9),read:{u3:1,u2:1},flag:{u3:'للمتابعة'},arch:{}},
+  {id:'g2',from:'u3',to:['u1'],subj:'رد: متابعة العقود المتجاوزة لمهلة الاعتماد',body:'سعادة المدير العام،\nتم حصر عقد واحد متجاوز للمهلة (ع-2026/090 — أعمال الترميم والتأهيل) بسبب انتظار خطاب الضمان النهائي، وكُلّف عضو المتابعة بإعداد مذكرة تفصيلية.',th:'g1',t:agoT(1,11),read:{},flag:{},arch:{}},
+  {id:'g3',from:'u4',to:['u8','u9'],subj:'الزيارات الميدانية لمشاريع المدارس',body:'يرجى تنسيق الزيارة الميدانية لمواقع مشروع إنشاء 12 مدرسة نموذجية هذا الأسبوع، مع توثيق مصور لنسب الإنجاز في كل موقع.',t:agoT(3,14),read:{u8:1},flag:{},arch:{}},
+  {id:'g4',from:'u9',to:['u4'],subj:'ملاحظات أولية — مدارس المحافظات الجنوبية',body:'تمت زيارة 5 مواقع من أصل 12. لوحظ توقف العمل في موقعين بسبب نقص العمالة، وسيُرفع التقرير المصور كاملاً بعد استكمال الزيارات.',t:agoT(1,15),read:{},flag:{},arch:{}},
+  {id:'g5',from:'u2',to:['u1','u3','u4','u5'],subj:'جدول اجتماع المتابعة الأسبوعي',body:'يُعقد اجتماع المتابعة الأسبوعي يوم الأحد الساعة 10:00 صباحاً في قاعة الاجتماعات الرئيسية.\nجدول الأعمال: العقود المتأخرة، الدفعات قيد التدقيق، المخالفات الجسيمة.',t:agoT(4,8),read:{u1:1,u3:1,u4:1,u5:1},flag:{},arch:{u1:1}},
+  {id:'g6',from:'u5',to:['u10','u11'],subj:'المستخلصات قيد التدقيق',body:'يرجى الانتهاء من تدقيق المستخلصات المعلقة على مشاريع وزارة الأشغال ورفع النتائج قبل نهاية الأسبوع.',t:agoT(1,9),read:{},flag:{},arch:{}},
+  {id:'g7',from:'u6',to:['u3'],subj:'استفسار عن مستندات عقد الأجهزة الطبية',body:'أرجو الإفادة عن إمكانية قبول شهادات المنشأ المصدقة إلكترونياً ضمن مستندات العقد ع-2025/089.',t:agoT(1,10),read:{u3:1},flag:{u3:'تمت المتابعة'},arch:{}}];
+ o.ann=[
+  {id:'n1',by:'u1',aud:'all',prio:'مهم',pin:1,title:'تفعيل مؤشر مهلة اعتماد العقود (30 يوماً)',body:'اعتباراً من تاريخه، تُحتسب مهلة اعتماد العقد من تاريخ استلامه فعلياً وإرفاق مستنداته. يظهر تنبيه مبكر قبل انتهاء المهلة بسبعة أيام، ويُفعَّل عداد التأخير اليومي بعد تجاوزها حتى صدور قرار الموافقة أو الرفض.',t:agoT(5,9),read:{u2:1,u3:1,u4:1,u5:1}},
+  {id:'n2',by:'u2',aud:'all',prio:'عادي',pin:0,title:'موعد اجتماع المتابعة الأسبوعي',body:'يُعقد اجتماع المتابعة الأسبوعي يوم الأحد الساعة 10:00 صباحاً في قاعة الاجتماعات الرئيسية.',t:agoT(3,8),read:{u1:1,u3:1}},
+  {id:'n3',by:'u4',aud:'d2',prio:'عاجل',pin:0,title:'زيارات ميدانية مجدولة لمشاريع التعليم',body:'على منسوبي إدارة متابعة المشروعات الالتزام بجدول الزيارات الميدانية لمشاريع وزارة التربية والتعليم خلال الأسبوعين القادمين.',t:agoT(1,12),read:{}},
+  {id:'n4',by:'u5',aud:'d3',prio:'عادي',pin:0,title:'آلية تدقيق المستخلصات المحدّثة',body:'تُرفق مع كل مستخلص شهادة إنجاز موقّعة من الاستشاري ومحضر استلام الأعمال، ولا يُقبل المستخلص دونهما.',t:agoT(6,10),read:{u10:1}}];
+ o.tasks=[
+  {id:'k1',by:'u3',dept:'d1',to:['u6'],title:'فحص مستندات عقد توريد الأجهزة الطبية',desc:'مراجعة مستندات العقد ع-2025/089 ومطابقتها مع كراسة الشروط، ورفع التوصية قبل انتهاء مهلة الاعتماد.',link:{t:'contract',id:'c7'},due:ago(-3),prio:'عاجل',status:'قيد التنفيذ',t:agoT(6,9),upd:[{uid:'u6',t:agoT(2,13),st:'قيد التنفيذ',text:'تمت مراجعة جدول الكميات، وبانتظار شهادات المنشأ من المورد.'}]},
+  {id:'k2',by:'u3',dept:'d1',to:['u7'],title:'مذكرة بأسباب تأخر اعتماد عقد الترميم',desc:'إعداد مذكرة تفصيلية بأسباب تجاوز العقد ع-2026/090 مهلة الاعتماد، والإجراء المقترح.',link:{t:'contract',id:'c11'},due:ago(2),prio:'مهم',status:'جديد',t:agoT(4,10),upd:[]},
+  {id:'k3',by:'u4',dept:'d2',to:['u8','u9'],title:'زيارة ميدانية وتقرير مصور لمواقع المدارس',desc:'زيارة المواقع الاثني عشر وتوثيق نسب الإنجاز الفعلية بالصور ومقارنتها بالجدول الزمني المعتمد.',link:{t:'project',id:'p6'},due:ago(-7),prio:'مهم',status:'قيد التنفيذ',t:agoT(3,14),upd:[{uid:'u9',t:agoT(1,15),st:'قيد التنفيذ',text:'تمت زيارة 5 مواقع من أصل 12.'}]},
+  {id:'k4',by:'u4',dept:'d2',to:['u8'],title:'تحديث نسب الإنجاز لمشاريع هيئة الطرق والجسور',desc:'تحديث نسب الإنجاز الشهرية لمشاريع الهيئة وفق تقارير الاستشاري.',link:{t:'entity',id:'e1'},due:ago(5),prio:'عادي',status:'منجز',t:agoT(12,9),upd:[{uid:'u8',t:agoT(6,11),st:'منجز',text:'تم التحديث ومطابقة النسب مع تقارير الاستشاري.'}]},
+  {id:'k5',by:'u5',dept:'d3',to:['u10','u11'],title:'المشاركة في ورشة عمل خارجية حول تدقيق المستخلصات',desc:'حضور الورشة وإعداد ملخص بأبرز التوصيات القابلة للتطبيق في الإدارة.',link:{t:'other',other:'ورشة عمل خارجية — تطوير آليات التدقيق المالي'},due:ago(-10),prio:'عادي',status:'جديد',t:agoT(1,10),upd:[]}];
+ fillTitles(o);o.violations.find(v=>v.id==='v4').arc={at:agoT(2,12),by:'u4',reason:'مخالفة مغلقة منذ يونيو ومعالجتها موثقة؛ تُرحَّل إلى الأرشيف.'};
+  return o;
+}
+
+/* ===== الحالة ===== */
+const KEY='rasd-v4'; /* المرحلة الثانية */
+let S,me,D,R={v:'dash'},FL={},SO={},F=null,CF=null,MB={f:'in',q:'',st:'',sel:''};
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.projects||!S.msgs)S=SEED();else fillTitles(S);
+try{me=localStorage.getItem(KEY+'-user')}catch(e){}
+if(!USERS.some(u=>u.id===me))me='u1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-user',me)}catch(e){}};
+const cur=()=>U(me);
+const byId=(c,id)=>S[c].find(x=>x.id===id);
+const ent=id=>byId('entities',id)||{},min=id=>byId('ministries',id)||{},prj=id=>byId('projects',id)||{},con=id=>byId('contracts',id)||{};
+
+/* ===== طبقة الصلاحيات ===== */
+const isPriv=u=>u.role!=='staff';
+const can={create:isPriv,status:isPriv,assign:u=>u.role==='mgr',review:u=>u.role==='sec'||u.role==='gm',approve:u=>u.role==='gm'||(u.role==='mgr'&&u.dept==='d1'),docs:isPriv,ann:isPriv,task:u=>u.role==='mgr',rename:u=>u.role==='gm'||u.role==='mgr',arc:u=>u.role==='gm'||u.role==='mgr',del:u=>u.role==='gm',viewArc:isPriv};
+const LV={ministry:'الوزارة',entity:'الجهة',project:'المشروع'};
+const lvName=a=>a.level==='ministry'?min(a.targetId).name:a.level==='entity'?ent(a.targetId).name:prj(a.targetId).name;
+function scopeOf(u){
+  if(isPriv(u))return null;
+  const A=S.assignments.filter(a=>a.userId===u.id),P=new Set(),E=new Set(),M=new Set();
+  for(const p of S.projects){const e=ent(p.entityId);
+    if(A.some(a=>(a.level==='project'&&a.targetId===p.id)||(a.level==='entity'&&a.targetId===e.id)||(a.level==='ministry'&&a.targetId===e.ministryId))){P.add(p.id);E.add(e.id);M.add(e.ministryId)}}
+  for(const a of A){
+    if(a.level==='entity'){E.add(a.targetId);M.add(ent(a.targetId).ministryId)}
+    if(a.level==='ministry'){M.add(a.targetId);S.entities.filter(e=>e.ministryId===a.targetId).forEach(e=>E.add(e.id))}}
+  return {P,E,M,A};
+}
+/* السجلات المؤرشفة (ذاتياً أو تبعاً لأصلها في الهرم) تُستبعد من القوائم النشطة والمؤشرات */
+function isArc(t,r){if(!r||!r.id)return false;if(r.arc)return true;
+  if(t==='entity')return isArc('ministry',min(r.ministryId));if(t==='project')return isArc('entity',ent(r.entityId));
+  if(t==='contract')return isArc('project',prj(r.projectId));
+  if(t==='payment'||t==='co'||t==='violation')return isArc('contract',con(r.contractId))||isArc('project',prj(r.projectId));return false}
+function V(all){
+  const sc=scopeOf(cur()),ok=id=>!sc||sc.P.has(id),A=(t,x)=>all||!isArc(t,x);
+  return {sc,ministries:S.ministries.filter(m=>(!sc||sc.M.has(m.id))&&A('ministry',m)),entities:S.entities.filter(e=>(!sc||sc.E.has(e.id))&&A('entity',e)),
+   projects:S.projects.filter(p=>ok(p.id)&&A('project',p)),contracts:S.contracts.filter(c=>ok(c.projectId)&&A('contract',c)),payments:S.payments.filter(c=>ok(c.projectId)&&A('payment',c)),
+   cos:S.cos.filter(c=>ok(c.projectId)&&A('co',c)),violations:S.violations.filter(c=>ok(c.projectId)&&A('violation',c)),log:S.log.filter(l=>logVisible(cur(),l,sc))};
+}
+function logVisible(u,l,sc){
+  if(u.role==='gm'||u.role==='sec')return true;
+  if(u.role==='mgr')return U(l.uid).dept===u.dept||l.dept===u.dept;
+  sc=sc||scopeOf(u);return l.uid===u.id||(!!l.projectId&&sc.P.has(l.projectId));
+}
+const rst=l=>U(l.uid).role==='sec'?'لا يتطلب':l.rev?'تمت المراجعة':'بانتظار المراجعة';
+function addLog(act,type,label,projectId,extra){S.log.push(Object.assign({id:'l'+(++S.seq),t:Date.now(),uid:me,act,type,label,projectId:projectId||''},extra||{}))}
+function deny(msg,label){addLog('محاولة مرفوضة','deny',label,'');save();toast('⛔ '+msg,'err')}
+function scopeLine(){const u=cur();
+  if(u.role==='gm')return 'صلاحيات كاملة: اطلاع شامل على كل الإدارات، إنشاء، تعديل حالات، ومراجعة سجل الإجراءات.';
+  if(u.role==='sec')return 'الأمانة الإدارية: اطلاع شامل، إنشاء العناصر، ومتابعة واعتماد إجراءات الإدارة العامة والإدارات الفرعية.';
+  if(u.role==='mgr')return `مدير ${DEPTS[u.dept]}: اطلاع على كامل الهيكل، إنشاء العناصر، ومنح صلاحيات المتابعة لموظفي الإدارة.`;
+  const A=D.sc.A;return A.length?'نطاق المتابعة المسند: '+A.map(a=>`${LV[a.level]} «${esc(lvName(a))}»`).join('، '):'لم يُسند إليك أي نطاق متابعة بعد — لن تظهر لك أي بيانات.';
+}
+
+/* ===== التسلسل الهرمي ===== */
+function H(t,r){
+  if(t==='ministry')return{m:r.id};
+  if(t==='entity')return{m:r.ministryId,e:r.id};
+  const pid=t==='project'?r.id:r.projectId;if(!pid)return{};
+  const p=prj(pid),e=ent(p.entityId);return{m:e.ministryId,e:e.id,p:pid};
+}
+const prOfM=id=>D.projects.filter(p=>ent(p.entityId).ministryId===id),prOfE=id=>D.projects.filter(p=>p.entityId===id);
+const cvP=ps=>sum(D.contracts.filter(c=>ps.some(p=>p.id===c.projectId)),c=>c.value);
+const lk=(act,attrs,txt)=>`<button class="lk" data-act="${act}" ${attrs}>${esc(txt)}</button>`;
+const pLink=id=>id&&prj(id).name?lk('open',`data-id="${id}"`,prj(id).name):'—';
+const cNo=id=>id?esc(con(id).no):'<span class="ctx">على مستوى المشروع</span>';
+function stc(t,r){
+  return can.status(cur())&&!isArc(t,r)?`<select class="st" aria-label="تعديل الحالة" data-t="${t}" data-id="${r.id}">${STL[t].map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>`:bd(r.status);
+}
+const fd=(h,k,fmt,n)=>({h,v:r=>fmt?fmt(r[k],r):esc(r[k]),s:r=>r[k]??'',n});
+const stCol=t=>({h:'الحالة',v:r=>stc(t,r),s:r=>STL[t].indexOf(r.status)});
+const prCol={h:'المشروع',v:r=>pLink(r.projectId),s:r=>prj(r.projectId).name||''};
+const ctCol={h:'العقد',v:r=>cNo(r.contractId),s:r=>con(r.contractId).no||'',n:1};
+const COLS={
+ ministry:[{h:'الوزارة',v:r=>lk('drill',`data-t="entity" data-m="${r.id}"`,r.name),s:r=>r.name},fd('الرمز','code'),
+  {h:'الجهات التابعة',v:r=>num(D.entities.filter(e=>e.ministryId===r.id).length),s:r=>D.entities.filter(e=>e.ministryId===r.id).length,n:1},
+  {h:'المشاريع',v:r=>num(prOfM(r.id).length),s:r=>prOfM(r.id).length,n:1},
+  {h:'القيمة التعاقدية',v:r=>mny(cvP(prOfM(r.id))),s:r=>cvP(prOfM(r.id)),n:1}],
+ entity:[{h:'الجهة التابعة',v:r=>lk('drill',`data-t="project" data-m="${r.ministryId}" data-e="${r.id}"`,r.name),s:r=>r.name},fd('النوع','kind'),
+  {h:'الوزارة',v:r=>esc(min(r.ministryId).name),s:r=>min(r.ministryId).name},
+  {h:'المشاريع',v:r=>num(prOfE(r.id).length),s:r=>prOfE(r.id).length,n:1},
+  {h:'الميزانيات المعتمدة',v:r=>mny(sum(prOfE(r.id),p=>p.budget)),s:r=>sum(prOfE(r.id),p=>p.budget),n:1}],
+ project:[{h:'المشروع',v:r=>pLink(r.id),s:r=>r.name},{h:'الجهة التابعة',v:r=>esc(ent(r.entityId).name),s:r=>ent(r.entityId).name},
+  {h:'الوزارة',v:r=>esc(min(ent(r.entityId).ministryId).name),s:r=>min(ent(r.entityId).ministryId).name},
+  fd('الميزانية','budget',mny,1),{h:'القيمة التعاقدية',v:r=>mny(cvP([r])),s:r=>cvP([r]),n:1},
+  {h:'الإنجاز',v:r=>`${num(r.progress)}%<div class="bar"><i class="${r.status==='متعثر'?'bad':''}" style="width:${Math.min(100,+r.progress||0)}%"></i></div>`,s:r=>+r.progress,n:1},
+  fd('تاريخ الانتهاء','end',esc,1),stCol('project')],
+ contract:[{h:'رقم العقد',v:r=>lk('contract',`data-id="${r.id}"`,r.no),s:r=>r.no,n:1},fd('موضوع العقد','title'),fd('المقاول / المورد','contractor'),prCol,fd('القيمة','value',mny,1),fd('تاريخ البدء','start',esc,1),fd('تاريخ الانتهاء','end',esc,1),{h:'دورة الاعتماد',v:r=>apBadge(r),s:r=>apUrg(r)},stCol('contract')],
+ payment:[fd('رقم المستخلص','no',esc,1),fd('بيان الدفعة','title'),ctCol,prCol,fd('المبلغ','amount',mny,1),fd('تاريخ التقديم','date',esc,1),fd('الإنجاز المصاحب','progress',v=>num(v)+'%',1),stCol('payment')],
+ co:[fd('رقم الأمر','no',esc,1),fd('عنوان الأمر','title'),ctCol,prCol,fd('الأثر المالي','value',mny,1),fd('التمديد','days',v=>num(v)+' يوم',1),fd('المبرر','reason'),stCol('co')],
+ violation:[fd('عنوان المخالفة','title'),fd('نوع المخالفة','kind'),{h:'الجسامة',v:r=>bd(r.severity),s:r=>SEV.indexOf(r.severity)},ctCol,prCol,fd('تاريخ الرصد','date',esc,1),fd('الوصف','desc'),stCol('violation')],
+ log:[{h:'الوقت',v:l=>ts(l.t),s:l=>l.t,n:1},{h:'المنفّذ',v:l=>`${esc(U(l.uid).name)}<div class="ctx">${esc(U(l.uid).title)}</div>`,s:l=>U(l.uid).name},
+  {h:'الجهة الإدارية',v:l=>DN[deptOf(l)],s:l=>DN[deptOf(l)]},
+  {h:'الإجراء',v:l=>l.op==='del'?`<span class="b b-bad">${esc(l.act)}</span>`:l.op?`<span class="b b-arc">${esc(l.act)}</span>`:l.type==='deny'?`<span class="b b-bad">${esc(l.act)}</span>`:`<b>${esc(l.act)}</b>`,s:l=>l.act},
+  {h:'العنصر',v:l=>`${esc(l.label)}<div class="ctx">${esc(TL[l.type]||TYPES[l.type]?.l||'')}</div>${l.reason?`<div class="ctx"><b>السبب:</b> ${esc(l.reason)}</div>`:''}`,s:l=>l.label},
+  prCol,
+  {h:'متابعة الأمانة الإدارية',v:l=>{const s=rst(l);if(s==='بانتظار المراجعة')return bd(s)+(can.review(cur())?` <button class="btn sm" data-act="review" data-id="${l.id}">مراجعة</button>`:'');if(s==='تمت المراجعة')return bd(s)+`<div class="ctx">${esc(U(l.rev.by).name)} · ${ts(l.rev.t)}${l.rev.note?' — '+esc(l.rev.note):''}</div>`;return bd(s)},s:l=>RST.indexOf(rst(l))}]};
+/* زر تعديل الاسم: يظهر للمدير العام ومدراء الإدارات الفرعية فقط */
+const renBtn=(t,r)=>can.rename(cur())&&!isArc(t,r)?`<button class="rn" data-act="ren" data-t="${t}" data-id="${r.id}" title="تعديل ${NL[t]}" aria-label="تعديل ${NL[t]}: ${esc(r[NK[t]])}">✎</button>`:'';
+{const RNC={ministry:'الوزارة',entity:'الجهة التابعة',project:'المشروع',contract:'موضوع العقد',payment:'بيان الدفعة',co:'عنوان الأمر',violation:'عنوان المخالفة'};
+ for(const t in RNC){const c=COLS[t].find(x=>x.h===RNC[t]),v=c.v;c.v=r=>v(r)+renBtn(t,r)}}
+{for(const t of ['ministry','entity','project','contract','payment','co','violation'])COLS[t].push({h:'الإجراءات الرقابية',v:r=>actCell(t,r),s:r=>isArc(t,r)?1:0,show:()=>can.arc(cur())||(can.viewArc(cur())&&FL[t]&&FL[t].arc)})}
+function searchText(t,r){
+  const h=H(t,r);
+  return [r.name,r.no,r.title,r.contractor,r.kind,r.desc,r.reason,r.code,r.location,r.label,r.act,r.contractId&&con(r.contractId).no,t==='log'&&U(r.uid).name,t==='task'&&r.to.map(x=>U(x).name).join(' '),min(h.m).name,ent(h.e).name,prj(h.p).name].filter(Boolean).join(' ').toLowerCase();
+}
+
+/* ===== محرك الجداول: بحث، تصفية، فرز ===== */
+function table(t,rows,opt){
+  opt=opt||{};const k=opt.key||t,fx=opt.fixed||{},lv=LVL[t];
+  const f=FL[k]||(FL[k]={q:'',m:'',e:'',p:'',s:'',d:''}),so=SO[k]||(SO[k]=opt.sort?{...opt.sort}:{h:'',dir:1});
+  const cols=COLS[t].filter(c=>!(opt.hide||[]).includes(c.h)&&(!c.show||c.show()));
+  const AM=!!(TYPES[t]&&f.arc&&can.viewArc(cur()));if(AM)rows=V(true)[TYPES[t].col].filter(r=>isArc(t,r));
+  const m=fx.m||f.m,e=fx.e||f.e,p=fx.p||f.p,q=f.q.trim().toLowerCase();
+  let out=rows.filter(r=>{const h=H(t,r);
+    if(m&&h.m!==m||e&&h.e!==e||p&&h.p!==p)return false;
+    if(f.s&&(STF[t]?STF[t](r):r.status)!==f.s)return false;
+    if(t==='log'&&f.d&&deptOf(r)!==f.d)return false;
+    return !q||searchText(t,r).includes(q)});
+  const sc=cols.find(c=>c.h===so.h);
+  if(sc)out=[...out].sort((a,b)=>{const x=sc.s(a),y=sc.s(b);return(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ar'))*so.dir});
+  const es=D.entities.filter(x=>!m||x.ministryId===m),ps=D.projects.filter(x=>(!e||x.entityId===e)&&(!m||ent(x.entityId).ministryId===m));
+  const sel=(ff,lab,list,val)=>`<select data-fk="${k}" data-ff="${ff}" aria-label="${lab}"><option value="">${lab}</option>${list.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  let bar=`<input type="search" id="q-${k}" data-qk="${k}" value="${esc(f.q)}" placeholder="بحث فوري بالاسم أو الرقم المرجعي أو الوزارة أو الجهة أو المشروع…" aria-label="بحث">`;
+  if(lv>=1&&!fx.m)bar+=sel('m','كل الوزارات',D.ministries.map(x=>[x.id,x.name]),f.m);
+  if(lv>=2&&!fx.e)bar+=sel('e','كل الجهات التابعة',es.map(x=>[x.id,x.name]),f.e);
+  if(lv>=3&&!fx.p)bar+=sel('p','كل المشاريع',ps.map(x=>[x.id,x.name]),f.p);
+  if(TYPES[t]&&can.viewArc(cur()))bar+=sel('arc','السجلات النشطة',[['1','🗄 عرض المؤرشف']],f.arc||'');
+  if(STL[t])bar+=sel('s',t==='log'?'كل حالات المتابعة':'كل الحالات',STL[t].map(s=>[s,s]),f.s);
+  if(t==='log')bar+=sel('d','كل الجهات الإدارية',Object.entries(DN),f.d);
+  if(f.q||f.m||f.e||f.p||f.s||f.d)bar+=`<button class="btn s" data-act="clr" data-k="${k}">مسح التصفية</button>`;
+  const body=out.length?`<div class="tw"><table><thead><tr>${cols.map(c=>`<th aria-sort="${so.h===c.h?(so.dir>0?'ascending':'descending'):'none'}"><button data-act="sort" data-k="${k}" data-h="${c.h}">${c.h}<i>${so.h===c.h?(so.dir>0?'▲':'▼'):'⇅'}</i></button></th>`).join('')}</tr></thead><tbody>${out.map(r=>`<tr${AM?' class="arc"':''}>${cols.map(c=>`<td${c.n?' class="n"':''}>${c.v(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+   :AM&&!rows.length?'<div class="empty">لا توجد سجلات مؤرشفة ضمن هذا النطاق.</div>':`<div class="empty">${rows.length?'لا توجد نتائج مطابقة لمعايير البحث والتصفية.':'لا توجد سجلات ضمن نطاق اطلاعك.'}</div>`;
+  return `<div class="card" style="padding:0"><div class="flt">${bar}</div>${AM?'<div class="alert in" style="margin:0;border-radius:0;border-inline:0"><b>🗄 عرض المؤرشف:</b> سجلات مجمّدة خارج القوائم النشطة ومؤشرات الأداء، معروضة للمراجعة والتدقيق.</div>':''}${body}<div class="cnt"><span>المعروض ${num(out.length)} من ${num(rows.length)}</span><span>انقر على رأس العمود للفرز تصاعدياً أو تنازلياً</span></div></div>`;
+}
+
+/* ===== الواجهات ===== */
+const head=(t,sub,act)=>`<div class="hd"><div><h1>${t}</h1>${sub?`<p class="sub">${sub}</p>`:''}<div class="ctx">${scopeLine()}</div></div><div class="tr">${act||''}</div></div>`;
+function addBtn(t,ctx,lbl){const ok=can.create(cur());ctx=ctx||{};return `<button class="btn${ok?'':' lock'}" data-act="add" data-t="${t}" data-m="${ctx.m||''}" data-e="${ctx.e||''}" data-p="${ctx.p||''}" data-c="${ctx.c||''}"${ok?'':' title="خارج صلاحيات دورك"'}>+ ${lbl||'إضافة '+TYPES[t].l}</button>`}
+const NAV=[['الرئيسية',[['dash','لوحة المتابعة']]],['التسلسل الهرمي',[['ministry','الوزارات'],['entity','الجهات التابعة'],['project','المشاريع']]],['الملفات التعاقدية',[['contract','العقود'],['approval','اعتماد العقود'],['payment','الدفعات'],['co','أوامر التعديل'],['violation','المخالفات']]],['الرقابة والمتابعة',[['log','سجل الإجراءات'],['perms','صلاحيات المتابعة']]],['التواصل والتكليفات',[['msgs','المراسلات'],['ann','الإعلانات'],['task','التكليفات']]]];
+function renderChrome(){
+  const active=R.v==='list'?R.t:R.v==='project'?'project':R.v;
+  $('#nav').innerHTML=NAV.map(([g,items])=>`<div class="navh">${g}</div>`+items.map(([k,l])=>{const c=navCount(k);return `<button data-act="go" data-v="${k}" aria-current="${k===active}"><span>${l}</span><span class="c">${c===''?'':typeof c==='number'?num(c):c}</span></button>`}).join('')).join('');
+  $('#role').innerHTML=[['الإدارة العامة',USERS.filter(x=>!x.dept)],['مدراء الإدارات الفرعية',USERS.filter(x=>x.role==='mgr')],['الموظفون الفنيون وأعضاء المتابعة',USERS.filter(x=>x.role==='staff')]]
+   .map(([g,l])=>`<optgroup label="${g}">${l.map(x=>`<option value="${x.id}"${x.id===me?' selected':''}>${esc(x.name)} — ${esc(uLabel(x))}</option>`).join('')}</optgroup>`).join('');
+  const c=[`<button data-act="go" data-v="dash">رصد</button>`];
+  if(R.v==='dash')c.push('<b>لوحة المتابعة</b>');
+  else if(PL[R.v])c.push(`<b>${PL[R.v]}</b>`);
+  else if(R.v==='list'){const f=FL[R.t]||{},T=TYPES[R.t];
+    if(R.t!=='ministry'&&R.t!=='log'&&f.m){c.push(`<button data-act="go" data-v="ministry">الوزارات</button>`,`<button data-act="drill" data-t="entity" data-m="${f.m}">${esc(min(f.m).name)}</button>`);if(f.e)c.push(`<button data-act="drill" data-t="project" data-m="${f.m}" data-e="${f.e}">${esc(ent(f.e).name)}</button>`)}
+    c.push(`<b>${T?T.pl:PL[R.t]}</b>`)}
+  else if(R.v==='project'){const p=prj(R.id),e=ent(p.entityId);c.push(`<button data-act="go" data-v="ministry">الوزارات</button>`,`<button data-act="drill" data-t="entity" data-m="${e.ministryId}">${esc(min(e.ministryId).name)}</button>`,`<button data-act="drill" data-t="project" data-m="${e.ministryId}" data-e="${e.id}">${esc(e.name)}</button>`,`<b>${esc(p.name)}</b>`)}
+  $('#crumbs').innerHTML=c.join('<span>/</span>');
+}
+function render(){
+  D=V();renderChrome();
+  $('#main').innerHTML=R.v==='dash'?dash():R.v==='list'?listView(R.t):R.v==='project'?projView():R.v==='msgs'?msgsView():R.v==='ann'?annView():perms();
+  if(R.v==='ann'){let ch=0;S.ann.forEach(a=>{if(annVisible(a,cur())&&a.by!==me&&!(a.read||{})[me]){(a.read=a.read||{})[me]=Date.now();ch=1}});if(ch){save();renderChrome()}}
+  if(R.v==='perms')document.querySelectorAll('[data-asg]').forEach(el=>fillAsg(el.dataset.asg));
+}
+function dash(){
+  const u=cur(),cs=D.contracts,ys=D.payments,os=D.cos,vs=D.violations;
+  const apr=ys.filter(y=>y.status==='معتمدة'||y.status==='مصروفة'),pend=ys.filter(y=>y.status==='قيد التدقيق');
+  const vc=s=>vs.filter(v=>v.status===s).length;
+  if(u.role==='staff'&&!D.ministries.length)return head('لوحة المتابعة','')+`<div class="denied"><b>لا يوجد نطاق متابعة مسند إليك.</b><br>يمنح ${esc(USERS.find(x=>x.role==='mgr'&&x.dept===u.dept).name)} (مدير ${DEPTS[u.dept]}) صلاحيات المتابعة من شاشة «صلاحيات المتابعة». الأصل في المنظومة هو المنع، والاطلاع يُمنح صراحةً.</div>`;
+  const K=(v,cls,l,val,d)=>`<button class="card kpi ${cls}" data-act="go" data-v="${v}"><span class="l">${l}</span><span class="v">${val}</span><span class="d">${d}</span></button>`;
+  const ps=[...D.projects].sort((a,b)=>(b.status==='متعثر')-(a.status==='متعثر')||b.progress-a.progress);
+  const lg=[...D.log].sort((a,b)=>b.t-a.t).slice(0,6);
+  const pendRev=D.log.filter(l=>rst(l)==='بانتظار المراجعة');
+  return head('لوحة المتابعة',`مؤشرات محسوبة ضمن نطاق صلاحيات ${esc(u.name)} · ${esc(uLabel(u))}`)+
+  `${dashAlerts()}<div class="kpis">
+   ${K('ministry','','الوزارات والجهات المشمولة',`${num(D.ministries.length)} <small>وزارات</small>`,`${num(D.entities.length)} جهة تابعة`)}
+   ${K('project','','المشاريع وقيمتها التعاقدية',`${num(D.projects.length)} <small>مشروع</small>`,`القيمة التعاقدية ${mny(sum(cs,c=>c.value))} · الميزانيات ${mny(sum(D.projects,p=>p.budget))}`)}
+   ${K('contract','ok','العقود',`${num(cs.length)} <small>عقد</small>`,`${bd('سارٍ')} ${num(cs.filter(c=>c.status==='سارٍ').length)} &nbsp; ${bd('قيد الفحص')} ${num(cs.filter(c=>c.status==='قيد الفحص').length)}`)}
+   ${K('payment','wa','الدفعات المعتمدة',mny(sum(apr,y=>y.amount)),`مقابل ${mny(sum(pend,y=>y.amount))} قيد المراجعة (${num(pend.length)} دفعة)`)}
+   ${K('co','','أوامر التعديل المسجلة',`${num(os.length)} <small>أمر</small>`,`صافي الأثر المعتمد ${mny(sum(os.filter(o=>o.status==='معتمد'),o=>o.value))} · بانتظار القرار ${num(os.filter(o=>o.status==='مقترح'||o.status==='قيد الفحص').length)}`)}
+   ${K('violation','bad','المخالفات المرصودة',`${num(vs.length)} <small>مخالفة</small>`,`${bd('مفتوحة')} ${num(vc('مفتوحة'))} ${bd('قيد المعالجة')} ${num(vc('قيد المعالجة'))} ${bd('مغلقة')} ${num(vc('مغلقة'))}`)}
+   ${apK(K)}${taskK(K)}
+  </div>
+  <div class="g2">
+   <section class="card"><div class="hd" style="margin:0 0 4px"><h2>مؤشر إنجاز المشاريع</h2>${addBtn('project',{},'مشروع جديد')}</div>
+    ${ps.map(p=>`<div class="pr"><span>${pLink(p.id)}<div class="ctx">${esc(ent(p.entityId).name)} · ${mny(p.budget)}</div></span><span>${bd(p.status)} <b>${num(p.progress)}%</b></span><div class="bar"><i class="${p.status==='متعثر'?'bad':''}" style="width:${Math.min(100,+p.progress||0)}%"></i></div></div>`).join('')||'<div class="empty">لا توجد مشاريع.</div>'}
+   </section>
+   <section class="card"><div class="hd" style="margin:0 0 4px"><h2>آخر الإجراءات — متابعة الأمانة الإدارية</h2><button class="btn s sm" data-act="go" data-v="log">السجل الكامل</button></div>
+    <p class="ctx" style="margin:0 0 6px">${num(pendRev.length)} إجراء بانتظار مراجعة الأمانة ضمن ما تطّلع عليه${u.role==='sec'||u.role==='gm'?' — '+['ga',...Object.keys(DEPTS)].map(d=>`${DN[d]}: ${num(pendRev.filter(l=>deptOf(l)===d).length)}`).join(' · '):''}</p>
+    ${lg.map(l=>`<div class="lg"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(l.act)}</b>${bd(rst(l))}</div>${esc(l.label)}<div class="ctx">${esc(U(l.uid).name)} · ${DN[deptOf(l)]} · ${ts(l.t)}</div></div>`).join('')||'<div class="empty">لا توجد إجراءات.</div>'}
+   </section>
+  </div>`;
+}
+function listView(t){
+  if(t==='approval')return approvalView();if(t==='task')return tasksView();
+  if(t==='log'){const u=cur();return head('سجل متابعة الإجراءات',u.role==='sec'?'تتابع الأمانة الإدارية كل إجراء تنفذه الإدارة العامة والإدارات الفرعية الثلاث، وتعتمد مراجعته مع ملاحظة عند الحاجة.':u.role==='gm'?'اطلاع شامل على كل الإجراءات وحالة متابعة الأمانة الإدارية لها، مع صلاحية الاعتماد.':u.role==='mgr'?'تظهر إجراءات منسوبي إدارتك وحالة مراجعة الأمانة الإدارية لها.':'تظهر إجراءاتك والإجراءات المنفذة على المشاريع المسندة إليك فقط.')+table('log',D.log)}
+  const T=TYPES[t],f=FL[t]||{};
+  return head(T.pl,`${num(D[T.col].length)} سجل ضمن نطاق اطلاعك.${t==='ministry'?' انقر على اسم الوزارة لعرض جهاتها التابعة.':t==='entity'?' انقر على اسم الجهة لعرض مشاريعها.':' انقر على اسم المشروع لفتح ملفه الشامل.'}`,addBtn(t,{m:f.m,e:f.e,p:f.p}))+(can.rename(cur())?'':`<p class="ctx" style="margin:-4px 0 10px">🔒 تعديل ${NL[t]} مقصور على المدير العام ومدراء الإدارات الفرعية.</p>`)+table(t,D[T.col]);
+}
+function projView(){
+  const p=prj(R.id),PA=isArc('project',p)&&can.viewArc(cur())&&V(true).projects.some(x=>x.id===p.id),D0=D;
+  if(PA)D=V(true);try{return projBody(p,PA)}finally{D=D0}
+}
+function projBody(p,PA){
+  if(!p.id||!D.projects.some(x=>x.id===p.id))return head('ملف المشروع','')+`<div class="denied"><b>غير مصرح بالوصول.</b> هذا المشروع خارج نطاق المتابعة المسند إليك، ولا تُعرض أي من بياناته أو عقوده أو دفعاته.<div style="margin-top:10px"><button class="btn s" data-act="go" data-v="project">العودة إلى المشاريع المتاحة</button></div></div>`;
+  const e=ent(p.entityId),ctx={m:e.ministryId,e:e.id,p:p.id},of=a=>a.filter(x=>x.projectId===p.id);
+  const cs=of(D.contracts),ys=of(D.payments),os=of(D.cos),vs=of(D.violations),lg=of(D.log),cv=sum(cs,c=>c.value);
+  const tb=R.tab||'contract',rows={contract:cs,payment:ys,co:os,violation:vs,log:lg}[tb];
+  const M=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+  return (PA?`<div class="alert in"><span><b>🗄 مشروع مؤرشف</b> — ${esc(arcTxt('project',p))}. يُعرض للاطلاع والتدقيق فقط.</span>${p.arc&&can.arc(cur())?`<button class="btn s sm" data-act="lc" data-op="res" data-t="project" data-id="${p.id}">استعادة من الأرشيف</button>`:''}</div>`:'')+head(esc(p.name),`مشروع تابع لـ ${esc(e.name)} — ${esc(min(e.ministryId).name)}`,`<button class="btn s sm${can.rename(cur())?'':' lock'}" data-act="ren" data-t="project" data-id="${p.id}"${can.rename(cur())?'':' title="مقصور على المدير العام ومدراء الإدارات الفرعية"'}>✎ تعديل اسم المشروع</button><span class="ctx">حالة المشروع</span> ${stc('project',p)}`)+
+  `<div class="card"><div class="meta">${M('الموقع',esc(p.location||'—'))}${M('الميزانية المعتمدة',mny(p.budget))}${M('القيمة التعاقدية',`${mny(cv)} (${num(cs.length)} عقد)`)}${M('الدفعات المعتمدة',mny(sum(ys.filter(y=>y.status==='معتمدة'||y.status==='مصروفة'),y=>y.amount)))}${M('دفعات قيد المراجعة',mny(sum(ys.filter(y=>y.status==='قيد التدقيق'),y=>y.amount)))}${M('صافي أوامر التعديل المعتمدة',mny(sum(os.filter(o=>o.status==='معتمد'),o=>o.value)))}${M('المدة',`${esc(p.start)} ← ${esc(p.end)}`)}
+   <div><span>نسبة الإنجاز</span><b>${num(p.progress)}%</b><div class="bar"><i class="${p.status==='متعثر'?'bad':''}" style="width:${Math.min(100,+p.progress||0)}%"></i></div></div></div></div>
+  <div class="tabs" role="tablist">${[['contract','العقود',cs],['payment','الدفعات',ys],['co','أوامر التعديل',os],['violation','المخالفات',vs],['log','سجل إجراءات المشروع',lg]].map(([k,l,a])=>`<button role="tab" data-act="tab" data-t="${k}" aria-selected="${k===tb}">${l} (${num(a.length)})</button>`).join('')}</div>
+  <div class="card" style="border-top:0;border-radius:0 0 8px 8px">${tb!=='log'?`<div class="hd" style="margin-bottom:10px"><h2>${TYPES[tb].pl} — ${esc(p.name)}</h2>${addBtn(tb,ctx)}</div>`:''}${table(tb,rows,{key:'pf-'+tb,fixed:ctx,hide:['المشروع']})}</div>`;
+}
+function perms(){
+  const u=cur();
+  if(u.role==='staff')return head('صلاحيات المتابعة','')+`<div class="denied"><b>غير مصرح.</b> شاشة منح صلاحيات المتابعة متاحة لمدير الإدارة الفرعية فقط. نطاقك الحالي يحدده ${esc(USERS.find(x=>x.role==='mgr'&&x.dept===u.dept).name)} (مدير ${DEPTS[u.dept]}).</div>`;
+  if(u.role!=='mgr')return head('صلاحيات المتابعة — عرض للاطلاع','تخصيص صلاحيات المتابعة للموظفين الفنيين وأعضاء المتابعة من اختصاص مدير الإدارة الفرعية وحده، ويُعرض هنا للاطلاع دون تعديل.')+
+    Object.keys(DEPTS).map(d=>`<div class="card ucard"><h2>${DEPTS[d]}</h2>${USERS.filter(x=>x.role==='staff'&&x.dept===d).map(s=>`<div style="margin-top:10px"><b>${esc(s.name)}</b> <span class="ctx">${esc(s.title)}</span><div class="chips" style="margin-top:4px">${S.assignments.filter(a=>a.userId===s.id).map(a=>`<span class="chip">${LV[a.level]}: ${esc(lvName(a))}</span>`).join('')||'<span class="ctx">بلا نطاق</span>'}</div></div>`).join('')}</div>`).join('');
+  return head(`صلاحيات المتابعة — ${DEPTS[u.dept]}`,'حدّد لكل موظف فني أو عضو متابعة نطاقه. منح الوزارة يشمل جهاتها ومشاريعها، ومنح الجهة يشمل مشاريعها، ومنح المشروع يشمل عقوده ودفعاته وأوامر التعديل والمخالفات. يسري الأثر فوراً.')+
+  USERS.filter(x=>x.role==='staff'&&x.dept===u.dept).map(s=>{const A=S.assignments.filter(a=>a.userId===s.id),sc=scopeOf(s);return `<div class="card ucard">
+   <div class="hd" style="margin-bottom:8px"><div><h2>${esc(s.name)} — ${esc(s.title)}</h2><div class="ctx">يرى حالياً ${num(sc.M.size)} وزارة · ${num(sc.E.size)} جهة · ${num(sc.P.size)} مشروع</div></div><button class="btn s sm" data-act="as" data-u="${s.id}">التبديل إلى حسابه للمعاينة</button></div>
+   <div class="chips">${A.map(a=>`<span class="chip">${LV[a.level]}: ${esc(lvName(a))} <span class="ctx">(${esc(a.date)})</span><button title="سحب الصلاحية" aria-label="سحب صلاحية ${esc(lvName(a))}" data-act="unassign" data-id="${a.id}">×</button></span>`).join('')||'<span class="ctx">لا توجد صلاحيات متابعة ممنوحة.</span>'}</div>
+   <div class="asg" data-asg="${s.id}"><label class="fl">الوزارة<select id="am-${s.id}" data-asgsel="${s.id}"></select></label><label class="fl">الجهة التابعة<select id="ae-${s.id}" data-asgsel="${s.id}"></select></label><label class="fl">المشروع<select id="ap-${s.id}"></select></label><button class="btn" data-act="assign" data-u="${s.id}">منح الصلاحية</button></div></div>`}).join('');
+}
+function fillAsg(uid,ch){
+  const m=$('#am-'+uid),e=$('#ae-'+uid),p=$('#ap-'+uid);if(!m)return;
+  if(!ch)m.innerHTML=S.ministries.filter(x=>!isArc('ministry',x)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  if(ch!=='e')e.innerHTML='<option value="">— كامل الوزارة —</option>'+S.entities.filter(x=>x.ministryId===m.value&&!isArc('entity',x)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  p.innerHTML='<option value="">— كامل الجهة —</option>'+S.projects.filter(x=>x.entityId===e.value&&!isArc('project',x)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  p.disabled=!e.value;
+}
+
+/* ===== المرحلة الثانية (1): دورة اعتماد العقود ومهلة الـ 30 يوماً ===== */
+const AP_LIMIT=30,AP_WARN=7;
+function apInfo(c){const a=c.ap||{};
+  if(a.st==='approved')return{k:'معتمد',tone:'ok',txt:'معتمد',closed:1};
+  if(a.st==='rejected')return{k:'مرفوض',tone:'bad',txt:'مرفوض',closed:1};
+  if(!a.recv||!(a.docs||[]).length)return{k:'بانتظار المستندات',tone:'n',txt:'بانتظار الاستلام والمستندات'};
+  const el=days(a.recv,today()),rem=AP_LIMIT-el,due=addD(a.recv,AP_LIMIT);
+  if(rem<0)return{k:'متأخر',tone:'bad',txt:`⏱ متأخر ${dayW(-rem)}`,late:-rem,el,due};
+  if(rem<=AP_WARN)return{k:'تنبيه مبكر',tone:'wa',txt:rem?`⚠ متبقٍ ${dayW(rem)}`:'⚠ تنتهي المهلة اليوم',rem,el,due};
+  return{k:'ضمن المهلة',tone:'info',txt:`متبقٍ ${dayW(rem)}`,rem,el,due};
+}
+const apBadge=c=>{const i=apInfo(c);return `<span class="b b-${i.tone}">${esc(i.txt)}</span>`+(i.el!==undefined?`<div class="bar" title="المنقضي ${i.el} من ${AP_LIMIT} يوماً"><i class="${i.tone}" style="width:${Math.min(100,Math.max(0,i.el)/AP_LIMIT*100)}%"></i></div>`:'')};
+const apUrg=c=>{const i=apInfo(c);return i.late?1000+i.late:i.k==='تنبيه مبكر'?500-i.rem:i.k==='ضمن المهلة'?100-i.rem:i.k==='بانتظار المستندات'?50:0};
+COLS.approval=[{h:'رقم العقد',v:r=>lk('contract',`data-id="${r.id}"`,r.no),s:r=>r.no,n:1},fd('موضوع العقد','title'),prCol,
+  {h:'تاريخ الاستلام',v:r=>esc(r.ap?.recv||'—'),s:r=>r.ap?.recv||'',n:1},
+  {h:'المستندات',v:r=>num((r.ap?.docs||[]).length),s:r=>(r.ap?.docs||[]).length,n:1},
+  {h:'نهاية المهلة',v:r=>esc(apInfo(r).due||'—'),s:r=>apInfo(r).due||'',n:1},
+  {h:'المؤشر',v:r=>apBadge(r),s:r=>apUrg(r)},
+  {h:'القرار',v:r=>{const a=r.ap||{};if(a.st==='approved'||a.st==='rejected')return `${bd(a.st==='approved'?'معتمد':'مرفوض')}<div class="ctx">${esc(U(a.by).name)} · ${ts(a.at)}</div>`;return `<button class="btn sm${can.approve(cur())?'':' s'}" data-act="contract" data-id="${r.id}">${apInfo(r).el===undefined?'المستندات':can.approve(cur())?'اتخاذ القرار':'عرض'}</button>`},s:r=>r.ap?.at||0}];
+function approvalView(){
+  const I=D.contracts.map(apInfo),n=k=>I.filter(i=>i.k===k).length;
+  return head('اعتماد العقود — مهلة الـ 30 يوماً',`تبدأ المهلة النظامية من تاريخ استلام العقد فعلياً وإرفاق مستنداته. يظهر تنبيه مبكر قبل انتهائها بـ ${dayW(AP_WARN)}، ثم عداد تأخير يومي يُغلق تلقائياً بقرار الموافقة أو الرفض.`)+
+  (n('متأخر')?`<div class="alert"><b>⏱ ${num(n('متأخر'))} عقد تجاوز مهلة الاعتماد دون قرار.</b><span>القرار من صلاحية المدير العام ومدير إدارة فحص العقود.</span></div>`:'')+
+  `<div class="kpis">${[['بانتظار المستندات',''],['ضمن المهلة',''],['تنبيه مبكر','wa'],['متأخر','bad'],['معتمد','ok'],['مرفوض','bad']].map(([l,c])=>`<button class="card kpi ${c}" data-act="apf" data-s="${l}"><span class="l">${l}</span><span class="v">${num(n(l))}</span></button>`).join('')}</div>`+
+  table('approval',D.contracts,{sort:{h:'المؤشر',dir:-1}});
+}
+function contractDlg(id){
+  const c=con(id),u=cur(),CA=isArc('contract',c);if(!D.contracts.some(x=>x.id===id)&&!(CA&&can.viewArc(u)&&V(true).contracts.some(x=>x.id===id)))return deny('هذا العقد خارج نطاق المتابعة المسند إليك.','محاولة فتح عقد');
+  const a=c.ap||(c.ap={st:'pending',recv:'',docs:[]}),i=apInfo(c),M=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+  const dd=a.at&&a.recv?days(a.recv,dstr(new Date(a.at))):0;
+  let h=`<div class="meta">${M('رقم العقد',esc(c.no))}${M('عنوان العقد',esc(c.title)+renBtn('contract',c))}${M('المقاول / المورد',esc(c.contractor))}${M('القيمة',mny(c.value))}${M('المشروع',esc(prj(c.projectId).name))}${M('حالة العقد',bd(c.status))}${M('مؤشر الاعتماد',apBadge(c))}</div>
+  <div class="sec2"><h2>دورة الاعتماد</h2><ul class="tl">
+   <li><b>استلام العقد فعلياً:</b> ${a.recv?esc(a.recv):'لم يُسجَّل بعد'}</li>
+   <li><b>المستندات المرفقة (${num(a.docs.length)}):</b>${a.docs.length?`<ul class="docs">${a.docs.map(d=>`<li><span>${esc(d.n)}</span><span class="ctx" style="margin:0">${(d.sz/1048576).toFixed(2)} م.ب · ${esc(U(d.by).name)} · ${ts(d.at)}</span></li>`).join('')}</ul>`:' لا توجد — لن تبدأ المهلة قبل إرفاقها'}</li>
+   ${a.recv&&a.docs.length?`<li><b>مهلة الـ 30 يوماً:</b> من ${esc(a.recv)} إلى ${esc(addD(a.recv,AP_LIMIT))}</li>`:''}
+   ${a.st==='pending'?(i.el!==undefined?`<li><b>المنقضي:</b> ${dayW(i.el)} — ${bd(i.k)} ${esc(i.txt)}</li>`:''):`<li><b>القرار النهائي:</b> ${bd(a.st==='approved'?'معتمد':'مرفوض')} بواسطة ${esc(U(a.by).name)} (${esc(U(a.by).title)}) في ${ts(a.at)} — بعد ${dayW(dd)} من الاستلام ${dd>AP_LIMIT?`(تجاوز المهلة بـ ${dayW(dd-AP_LIMIT)})`:'(ضمن المهلة)'}${a.note?`<div class="ctx">الملاحظة: ${esc(a.note)}</div>`:''}</li>`}
+  </ul></div>`;
+  if(CA)h=`<div class="alert in"><b>🗄 عقد مؤرشف — ${esc(arcTxt('contract',c))}.</b></div>`+h;
+  if(a.st==='pending'&&!CA){
+    if(can.docs(u))h+=`<form id="docF" data-id="${c.id}" class="sec2"><h2>${a.recv&&a.docs.length?'إرفاق مستندات إضافية':'تسجيل الاستلام وإرفاق المستندات'}</h2><div class="fg" style="margin-top:8px">${a.recv?'':`<label class="fl">تاريخ الاستلام الفعلي *<input type="date" name="recv" value="${today()}" max="${today()}"></label>`}<label class="fl w">المستندات *<input type="file" name="f" multiple></label></div><div class="err" id="derr"></div><button class="btn s">${a.recv&&a.docs.length?'إرفاق':'تسجيل الاستلام وبدء احتساب المهلة'}</button></form>`;
+    if(i.el!==undefined)h+=can.approve(u)?`<form id="decF" data-id="${c.id}" class="sec2"><h2>القرار النهائي على العقد</h2><label class="fl" style="margin-top:8px">ملاحظة القرار (إلزامية عند الرفض)<textarea name="n" rows="3"></textarea></label><div class="err" id="cerr"></div><div class="tr"><button class="btn" name="d" value="approve" style="background:var(--ok);border-color:var(--ok)">الموافقة على العقد</button><button class="btn dg" name="d" value="reject">رفض العقد</button></div></form>`
+      :`<p class="ctx sec2">قرار الموافقة أو الرفض من صلاحية المدير العام ومدير إدارة فحص العقود.</p>`;
+  }
+  dlg(`العقد ${esc(c.no)} — ${esc(c.title)}`,h);
+}
+function dashAlerts(){
+  const u=cur(),I=D.contracts.map(c=>[c,apInfo(c)]),late=I.filter(x=>x[1].late),warn=I.filter(x=>x[1].k==='تنبيه مبكر');let h='';
+  if(late.length)h+=`<div class="alert"><span><b>⏱ ${num(late.length)} عقد تجاوز مهلة الاعتماد (30 يوماً) دون قرار:</b> ${late.map(([c,i])=>`${esc(c.no)} (متأخر ${dayW(i.late)})`).join('، ')}</span><button class="btn dg sm" data-act="go" data-v="approval">فتح اعتماد العقود</button></div>`;
+  if(warn.length)h+=`<div class="alert wa"><span><b>⚠ تنبيه مبكر بقرب انتهاء المهلة:</b> ${warn.map(([c,i])=>`${esc(c.no)} — ${esc(i.txt.replace('⚠ ',''))}`).join('، ')}</span><button class="btn s sm" data-act="go" data-v="approval">مراجعة</button></div>`;
+  const an=S.ann.filter(a=>annVisible(a,u)&&a.by!==me&&!(a.read||{})[me]).sort((a,b)=>b.t-a.t)[0];
+  if(an)h+=`<div class="alert in"><span><b>إعلان جديد:</b> ${esc(an.title)} — ${esc(U(an.by).name)}</span><button class="btn s sm" data-act="go" data-v="ann">عرض الإعلانات</button></div>`;
+  return h;
+}
+function apK(K){const I=D.contracts.map(apInfo),p=I.filter(i=>!i.closed).length,w=I.filter(i=>i.k==='تنبيه مبكر').length,l=I.filter(i=>i.late).length;
+  return K('approval',l?'bad':w?'wa':'','العقود بانتظار الاعتماد',`${num(p)} <small>عقد</small>`,`${bd('تنبيه مبكر')} ${num(w)} ${bd('متأخر')} ${num(l)}`)}
+function taskK(K){const u=cur(),o=S.tasks.filter(t=>taskVisible(t,u)&&!['منجز','ملغى'].includes(t.status));
+  return K('task',o.some(t=>tSt(t)==='متأخر')?'bad':'',u.role==='staff'?'تكليفاتي المفتوحة':'التكليفات المفتوحة',`${num(o.length)} <small>تكليف</small>`,`${bd('قيد التنفيذ')} ${num(o.filter(t=>tSt(t)==='قيد التنفيذ').length)} ${bd('متأخر')} ${num(o.filter(t=>tSt(t)==='متأخر').length)}`)}
+function navCount(k){
+  if(TYPES[k])return D[TYPES[k].col].length;if(k==='log')return D.log.length;
+  if(k==='approval'){const I=D.contracts.map(apInfo),p=I.filter(i=>!i.closed).length,l=I.filter(i=>i.late).length;return p||''}
+  if(k==='msgs')return unreadIn()||'';if(k==='ann')return annUnread()||'';
+  if(k==='task')return S.tasks.filter(t=>taskVisible(t,cur())&&!['منجز','ملغى'].includes(t.status)).length||'';
+  return '';
+}
+
+/* ===== المرحلة الثانية (2): المراسلات الداخلية ===== */
+const inMail=(m,u)=>m.to.includes(u)||m.from===u;
+function box(f){return S.msgs.filter(m=>{if(!inMail(m,me))return false;const ar=(m.arch||{})[me];if(f==='arch')return !!ar;if(ar)return false;return f==='in'?m.to.includes(me):m.from===me}).sort((a,b)=>b.t-a.t)}
+const unreadIn=()=>box('in').filter(m=>!(m.read||{})[me]).length;
+function msgsView(){
+  let L=box(MB.f);const q=MB.q.trim().toLowerCase();
+  if(q)L=L.filter(m=>[m.subj,m.body,U(m.from).name,...m.to.map(x=>U(x).name)].join(' ').toLowerCase().includes(q));
+  if(MB.st==='unread')L=L.filter(m=>m.to.includes(me)&&!(m.read||{})[me]);else if(MB.st)L=L.filter(m=>(m.flag||{})[me]===MB.st);
+  const sel=S.msgs.find(m=>m.id===MB.sel&&inMail(m,me));
+  const FD=[['in','الوارد',unreadIn()],['out','الصادر',box('out').length],['arch','المؤرشف',box('arch').length]];
+  return head('المراسلات الداخلية','بريد رسمي داخل نطاق الإدارة العامة: المدير العام، الأمانة الإدارية، مدراء الإدارات الفرعية، الموظفون الفنيون، وأعضاء المتابعة.',`<button class="btn" data-act="compose">+ رسالة جديدة</button>`)+
+  `<div class="tr" style="justify-content:space-between;margin-bottom:10px"><div class="ftabs">${FD.map(([k,l,c])=>`<button data-act="mfold" data-f="${k}" aria-pressed="${MB.f===k}">${l}${c?` (${num(c)}${k==='in'?' غير مقروءة':''})`:''}</button>`).join('')}</div>
+  <div class="tr"><input type="search" id="mq" value="${esc(MB.q)}" placeholder="بحث في الموضوع والنص والأسماء…" aria-label="بحث في المراسلات" style="min-width:min(260px,100%)"><select id="mst" aria-label="تصفية المراسلات"><option value="">كل الرسائل</option>${[['unread','غير المقروءة'],['للمتابعة','للمتابعة'],['تمت المتابعة','تمت المتابعة']].map(([v,l])=>`<option value="${v}"${MB.st===v?' selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="card mail"><div class="mlist">${L.map(m=>{const un=m.to.includes(me)&&!(m.read||{})[me],fl=(m.flag||{})[me];return `<button class="mi${un?' un':''}${m.id===MB.sel?' on':''}" data-act="mopen" data-id="${m.id}"><span class="ctx" style="display:flex;justify-content:space-between;gap:6px;margin:0"><span>${MB.f==='out'?'إلى: '+esc(m.to.map(x=>U(x).name).join('، ')):esc(U(m.from).name)}</span><span>${ts(m.t)}</span></span><span class="ms">${esc(m.subj)}</span><span class="mx">${fl?bd(fl)+' ':''}${esc(m.body)}</span></button>`}).join('')||'<div class="empty">لا توجد رسائل.</div>'}</div>
+  <div class="mview">${sel?msgDetail(sel):'<div class="empty">اختر رسالة لعرض تفاصيلها.</div>'}</div></div>`;
+}
+function msgDetail(m){
+  const th=S.msgs.filter(x=>(x.th||x.id)===(m.th||m.id)&&x.id!==m.id&&inMail(x,me)).sort((a,b)=>a.t-b.t),fl=(m.flag||{})[me]||'',ar=(m.arch||{})[me];
+  return `<h2 style="color:var(--nv);font-size:19px">${esc(m.subj)}</h2>
+  <div class="ctx">من: <b>${esc(U(m.from).name)}</b> — ${esc(uLabel(U(m.from)))}<br>إلى: ${esc(m.to.map(x=>U(x).name).join('، '))}<br>${ts(m.t)} · اطّلع ${num(m.to.filter(x=>(m.read||{})[x]).length)} من ${num(m.to.length)}</div>
+  <div class="tr" style="margin-top:10px"><button class="btn sm" data-act="mreply" data-id="${m.id}">رد</button>${m.to.length>1?`<button class="btn s sm" data-act="mreply" data-id="${m.id}" data-all="1">رد على الجميع</button>`:''}<button class="btn s sm" data-act="mflag" data-id="${m.id}">${fl==='للمتابعة'?'تعليم: تمت المتابعة':fl==='تمت المتابعة'?'إلغاء حالة المتابعة':'تعيين للمتابعة'}</button>${m.to.includes(me)?`<button class="btn s sm" data-act="munread" data-id="${m.id}">تعليم كغير مقروءة</button>`:''}<button class="btn s sm" data-act="march" data-id="${m.id}">${ar?'إلغاء الأرشفة':'أرشفة'}</button>${fl?bd(fl):''}</div>
+  <div class="mbody">${esc(m.body)}</div>
+  ${th.length?`<div class="sec2"><h2>مراسلات الموضوع نفسه (${num(th.length)})</h2>${th.map(x=>`<div class="thr"><b>${esc(U(x.from).name)}</b> <span class="ctx">${ts(x.t)}</span><div style="white-space:pre-wrap">${esc(x.body)}</div></div>`).join('')}</div>`:''}`;
+}
+function compose(re,all){
+  const m=re&&S.msgs.find(x=>x.id===re);let to=[];
+  if(m)to=all?[...new Set([m.from,...m.to])].filter(x=>x!==me):[m.from===me?m.to[0]:m.from];
+  const grp=[['الإدارة العامة',USERS.filter(x=>!x.dept)],...Object.entries(DEPTS).map(([d,n])=>[n,USERS.filter(x=>x.dept===d)])];
+  dlg(m?'الرد على الرسالة':'رسالة جديدة',`<form id="cmpF" data-re="${m?m.id:''}"><span class="fl">المستلمون *</span><div class="rcp">${grp.map(([g,l],gi)=>`<div class="g"><span>${g}</span><button type="button" class="btn s sm" data-act="selgrp" data-g="${gi}">تحديد الكل</button></div>${l.filter(x=>x.id!==me).map(x=>`<label><input type="checkbox" name="to" value="${x.id}" data-g="${gi}"${to.includes(x.id)?' checked':''}> ${esc(x.name)} <span class="ctx" style="margin:0">${esc(x.title)}</span></label>`).join('')}`).join('')}</div>
+  <div class="fg" style="margin-top:12px"><label class="fl w">الموضوع *<input name="subj" value="${m?esc((m.subj.startsWith('رد: ')?'':'رد: ')+m.subj):''}"></label><label class="fl w">نص الرسالة *<textarea name="body" rows="7"></textarea></label></div><div class="err" id="merr"></div><div class="tr"><button class="btn">إرسال</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>`);
+}
+
+/* ===== المرحلة الثانية (3): الإعلانات الإدارية ===== */
+const AUD={all:'جميع منسوبي الإدارة العامة',...DEPTS};
+const annVisible=(a,u)=>u.role==='gm'||u.role==='sec'||a.aud==='all'||a.aud===u.dept||a.by===u.id;
+const annAud=a=>USERS.filter(u=>u.id!==a.by&&(a.aud==='all'||u.dept===a.aud||u.role==='gm'||u.role==='sec'));
+const annUnread=()=>S.ann.filter(a=>annVisible(a,cur())&&a.by!==me&&!(a.read||{})[me]).length;
+function annView(){
+  const u=cur(),L=S.ann.filter(a=>annVisible(a,u)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.t-a.t);
+  return head('الإعلانات الإدارية الداخلية','يطّلع عليها جميع كوادر الإدارة العامة والإدارات الفرعية حسب الفئة المستهدفة. الإنشاء والنشر مقصور على المدير العام ومدراء الإدارات الفرعية والأمانة الإدارية.',`<button class="btn${can.ann(u)?'':' lock'}" data-act="annnew">+ إعلان جديد</button>`)+
+  (L.map(a=>{const nw=a.by!==me&&!(a.read||{})[me],aud=annAud(a),rd=aud.filter(x=>(a.read||{})[x.id]).length,own=a.by===me||u.role==='gm';
+    return `<article class="card ann p-${a.prio}"><div class="tr" style="justify-content:space-between"><div class="tr">${a.pin?'<span class="b b-n">مثبّت</span>':''}${bd(a.prio)}${nw?'<span class="b b-info">جديد</span>':''}<span class="ctx" style="margin:0">موجّه إلى: ${esc(AUD[a.aud])}</span></div><span class="ctx" style="margin:0">${ts(a.t)}</span></div>
+    <h2 style="color:var(--nv);font-size:18px;margin-top:8px">${esc(a.title)}</h2><div class="mbody" style="margin-top:6px">${esc(a.body)}</div>
+    <div class="tr" style="justify-content:space-between;margin-top:10px"><span class="ctx" style="margin:0">الناشر: ${esc(U(a.by).name)} — ${esc(uLabel(U(a.by)))}${own||u.role==='sec'?` · اطّلع عليه ${num(rd)} من ${num(aud.length)}`:''}</span>${own?`<button class="btn s sm" data-act="annwd" data-id="${a.id}">سحب الإعلان</button>`:''}</div></article>`}).join('')||'<div class="card empty">لا توجد إعلانات.</div>');
+}
+function annForm(){
+  const u=cur();if(!can.ann(u))return deny('إنشاء الإعلانات ونشرها مقصور على المدير العام ومدراء الإدارات الفرعية والأمانة الإدارية.','محاولة نشر إعلان');
+  const auds=u.role==='mgr'?['all',u.dept]:Object.keys(AUD);
+  dlg('إعلان جديد',`<form id="annF"><div class="fg"><label class="fl w">عنوان الإعلان *<input name="title"></label><label class="fl">الفئة المستهدفة<select name="aud">${auds.map(k=>`<option value="${k}">${AUD[k]}</option>`).join('')}</select></label><label class="fl">الأولوية<select name="prio">${PRI.map(p=>`<option>${p}</option>`).join('')}</select></label><label class="fl w">نص الإعلان *<textarea name="body" rows="6"></textarea></label><label class="tr" style="font-size:14px"><input type="checkbox" name="pin"> تثبيت الإعلان أعلى القائمة</label></div><div class="err" id="aerr"></div><div class="tr"><button class="btn">نشر الإعلان</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>`);
+}
+
+/* ===== المرحلة الثانية (4): التكليفات ===== */
+const LK={ministry:'وزارة',entity:'جهة تابعة',project:'مشروع',contract:'عقد',other:'موضوع عام / خارجي'};
+const tSt=k=>k.status!=='منجز'&&k.status!=='ملغى'&&k.due&&k.due<today()?'متأخر':k.status;
+const taskVisible=(k,u)=>u.role==='gm'||u.role==='sec'||(u.role==='mgr'&&k.dept===u.dept)||k.to.includes(u.id);
+const lkName=l=>l.t==='other'?l.other:l.t==='ministry'?min(l.id).name:l.t==='entity'?ent(l.id).name:l.t==='project'?prj(l.id).name:`${con(l.id).no} — ${con(l.id).title}`;
+const lkProj=l=>l.t==='project'?l.id:l.t==='contract'?con(l.id).projectId:'';
+const canSee=(u,l)=>{if(l.t==='other'||isPriv(u))return true;const sc=scopeOf(u);return l.t==='ministry'?sc.M.has(l.id):l.t==='entity'?sc.E.has(l.id):sc.P.has(lkProj(l))};
+const dueTxt=k=>{const s=tSt(k);if(!k.due||s==='منجز'||s==='ملغى')return '';const d=days(today(),k.due);return d<0?`متأخر ${dayW(-d)}`:d===0?'الموعد اليوم':`متبقٍ ${dayW(d)}`};
+COLS.task=[{h:'التكليف',v:r=>lk('task',`data-id="${r.id}"`,r.title),s:r=>r.title},
+  {h:'المكلَّفون',v:r=>esc(r.to.map(x=>U(x).name).join('، ')),s:r=>U(r.to[0]).name},
+  {h:'مرتبط بـ',v:r=>`<span class="ctx" style="margin:0">${LK[r.link.t]}</span><br>${esc(lkName(r.link))}`,s:r=>LK[r.link.t]},
+  {h:'الموعد المستهدف',v:r=>`${esc(r.due)}<div class="ctx">${dueTxt(r)}</div>`,s:r=>r.due,n:1},
+  {h:'الأولوية',v:r=>bd(r.prio),s:r=>PRI.indexOf(r.prio)},
+  {h:'الحالة',v:r=>bd(tSt(r)),s:r=>TST.indexOf(tSt(r))},
+  {h:'المكلِّف',v:r=>`${esc(U(r.by).name)}<div class="ctx">${esc(DEPTS[r.dept])}</div>`,s:r=>U(r.by).name},
+  {h:'آخر تحديث',v:r=>{const x=r.upd[r.upd.length-1];return x?`${ts(x.t)}<div class="ctx">${esc(U(x.uid).name)}</div>`:ts(r.t)},s:r=>(r.upd[r.upd.length-1]||r).t,n:1}];
+function tasksView(){
+  const u=cur(),L=S.tasks.filter(k=>taskVisible(k,u)),n=s=>L.filter(k=>tSt(k)===s).length;
+  return head(u.role==='staff'?'تكليفاتي':'التكليفات',u.role==='mgr'?`كلّف الموظفين الفنيين وأعضاء المتابعة في ${DEPTS[u.dept]} بمهام مرتبطة بعناصر المنظومة أو بموضوع عام، وتابع تنفيذها.`:u.role==='staff'?'المهام المكلّف بها من مدير إدارتك. حدّث حالة التنفيذ وأضف ملاحظات المتابعة.':'متابعة شاملة لتكليفات الإدارات الفرعية الثلاث للاطلاع. إصدار التكليف من صلاحية مدير الإدارة الفرعية.',`<button class="btn${can.task(u)?'':' lock'}" data-act="tasknew">+ تكليف جديد</button>`)+
+  `<div class="kpis">${TST.map(s=>`<button class="card kpi ${s==='متأخر'?'bad':s==='منجز'?'ok':s==='قيد التنفيذ'?'wa':''}" data-act="tkf" data-s="${s}"><span class="l">${s}</span><span class="v">${num(n(s))}</span></button>`).join('')}</div>`+
+  table('task',L,{sort:{h:'الموعد المستهدف',dir:1}});
+}
+function taskDlg(id){
+  const k=S.tasks.find(x=>x.id===id),u=cur();if(!k||!taskVisible(k,u))return deny('هذا التكليف غير موجّه إليك.','محاولة فتح تكليف');
+  const mine=k.to.includes(u.id),owner=u.role==='mgr'&&u.dept===k.dept,l=k.link,see=canSee(u,l);
+  const open=l.t==='other'||!see?'':l.t==='project'?`<button class="btn s sm" data-act="open" data-id="${l.id}">فتح ملف المشروع</button>`:l.t==='contract'?`<button class="btn s sm" data-act="contract" data-id="${l.id}">فتح العقد</button>`:l.t==='ministry'?`<button class="btn s sm" data-act="drill" data-t="entity" data-m="${l.id}">عرض جهات الوزارة</button>`:`<button class="btn s sm" data-act="drill" data-t="project" data-m="${ent(l.id).ministryId}" data-e="${l.id}">عرض مشاريع الجهة</button>`;
+  const opts=owner?['جديد','قيد التنفيذ','منجز','ملغى']:['قيد التنفيذ','منجز'];
+  dlg('تفاصيل التكليف',`<h2 style="color:var(--nv);font-size:18px">${esc(k.title)}</h2><div class="tr" style="margin-top:6px">${bd(tSt(k))}${bd(k.prio)}<span class="ctx" style="margin:0">${dueTxt(k)}</span></div>
+  <div class="meta" style="margin-top:12px"><div><span>المكلِّف</span><b>${esc(U(k.by).name)}</b></div><div><span>المكلَّفون</span><b>${esc(k.to.map(x=>U(x).name).join('، '))}</b></div><div><span>الموعد المستهدف</span><b>${esc(k.due)}</b></div><div><span>تاريخ التكليف</span><b>${ts(k.t)}</b></div><div><span>مرتبط بـ (${LK[l.t]})</span><b>${esc(lkName(l))}</b>${see?'':'<div class="ctx">خارج نطاق متابعتك — يُمنح من مدير الإدارة</div>'}</div></div>
+  ${open?`<div style="margin-top:8px">${open}</div>`:''}<div class="mbody">${esc(k.desc)}</div>
+  <div class="sec2"><h2>سجل التنفيذ والمتابعة</h2><ul class="tl">${[{uid:k.by,t:k.t,text:'إصدار التكليف',st:'جديد'},...k.upd].map(x=>`<li><b>${esc(U(x.uid).name)}</b> <span class="ctx">${ts(x.t)}</span> ${x.st?bd(x.st):''}<div>${esc(x.text)}</div></li>`).join('')}</ul></div>
+  ${(mine||owner)&&k.status!=='ملغى'?`<form id="tuF" data-id="${k.id}" class="sec2"><h2>تحديث التكليف</h2><div class="fg" style="margin-top:8px"><label class="fl">الحالة<select name="st">${opts.map(s=>`<option${s===k.status?' selected':''}>${s}</option>`).join('')}</select></label><label class="fl w">ملاحظة المتابعة<textarea name="n" rows="3"></textarea></label></div><div class="err" id="terr"></div><button class="btn">حفظ التحديث</button></form>`:''}`);
+}
+function taskForm(){
+  const u=cur();if(!can.task(u))return deny('إصدار التكليفات من صلاحية مدير الإدارة الفرعية فقط.','محاولة إصدار تكليف');
+  const st=USERS.filter(x=>x.role==='staff'&&x.dept===u.dept);
+  dlg('تكليف جديد — '+DEPTS[u.dept],`<form id="tkF"><div class="fg"><label class="fl w">عنوان التكليف *<input name="title"></label>
+  <div class="fl w">المكلَّفون *<div class="rcp">${st.map(x=>`<label><input type="checkbox" name="to" value="${x.id}"> ${esc(x.name)} <span class="ctx" style="margin:0">${esc(x.title)}</span></label>`).join('')}</div></div>
+  <label class="fl">نوع الارتباط<select name="lt" id="tk-lt">${Object.entries(LK).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label class="fl">العنصر أو الموضوع المرتبط *<span id="tk-tg" style="display:contents"></span></label>
+  <label class="fl">الموعد المستهدف *<input type="date" name="due" min="${today()}" value="${addD(today(),7)}"></label>
+  <label class="fl">الأولوية<select name="prio">${PRI.map(p=>`<option>${p}</option>`).join('')}</select></label>
+  <label class="fl w">وصف التكليف *<textarea name="desc" rows="5"></textarea></label></div><div class="err" id="kerr"></div><div class="tr"><button class="btn">إصدار التكليف</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>`);
+  fillTg();
+}
+function fillTg(){
+  const t=$('#tk-lt').value,NA=(k,a)=>a.filter(x=>!isArc(k,x)),L=t==='ministry'?NA('ministry',S.ministries).map(x=>[x.id,x.name]):t==='entity'?NA('entity',S.entities).map(x=>[x.id,x.name+' — '+min(x.ministryId).name]):t==='project'?NA('project',S.projects).map(x=>[x.id,x.name]):t==='contract'?NA('contract',S.contracts).map(x=>[x.id,x.no+' — '+x.title]):null;
+  $('#tk-tg').innerHTML=L?`<select name="lid">${L.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>`:`<input name="other" placeholder="مثال: ورشة عمل خارجية، طلب جهة رقابية…">`;
+}
+
+/* ===== ضوابط الحذف والأرشفة الرقابية ===== */
+const OPN={del:'حذف نهائي',arc:'أرشفة',res:'استعادة من الأرشيف'};
+const refNo=(t,r)=>r.no||r.code||r.id;
+const rName=(t,r)=>r[NK[t]]||r.no||r.id;
+const PARENT={entity:r=>['ministry',min(r.ministryId)],project:r=>['entity',ent(r.entityId)],contract:r=>['project',prj(r.projectId)],
+  payment:r=>r.contractId&&isArc('contract',con(r.contractId))?['contract',con(r.contractId)]:['project',prj(r.projectId)]};
+PARENT.co=PARENT.payment;PARENT.violation=PARENT.payment;
+function arcTxt(t,r){if(r.arc)return `أُرشف بواسطة ${U(r.arc.by).name} في ${ts(r.arc.at)} — السبب: ${r.arc.reason}`;
+  let x=[t,r];while(PARENT[x[0]]){x=PARENT[x[0]](x[1]);if(x[1].arc)return `مؤرشف تبعاً لـ${TYPES[x[0]].l} «${rName(x[0],x[1])}»`}return 'مؤرشف'}
+function links(t,r){
+  const pa=S.payments,co=S.cos,vi=S.violations,by=k=>x=>x[k]===r.id,L={};
+  if(t==='ministry')L.ent=S.entities.filter(by('ministryId'));
+  if(t==='entity')L.prj=S.projects.filter(by('entityId'));
+  if(t==='project'){L.con=S.contracts.filter(by('projectId'));L.pay=pa.filter(by('projectId'));L.co=co.filter(by('projectId'));L.vio=vi.filter(by('projectId'))}
+  if(t==='contract'){L.pay=pa.filter(by('contractId'));L.co=co.filter(by('contractId'));L.vio=vi.filter(by('contractId'))}
+  if(['ministry','entity','project','contract'].includes(t))L.task=S.tasks.filter(k=>k.link.t===t&&k.link.id===r.id);
+  if(['ministry','entity','project'].includes(t))L.asg=S.assignments.filter(a=>a.level===t&&a.targetId===r.id);
+  return L;
+}
+const cnt=(a,w)=>`${num(a.length)} ${w}`;
+function delBlockers(t,r){
+  const L=links(t,r),B=[];
+  if(t==='ministry'&&L.ent.length)B.push(`تضم ${cnt(L.ent,'جهة تابعة')} (نشطة أو مؤرشفة) — يجب نقلها أو معالجتها أولاً.`);
+  if(t==='entity'&&L.prj.length)B.push(`مرتبطة بـ ${cnt(L.prj,'مشروع')}.`);
+  if(t==='project'){const parts=[[L.con,'عقد'],[L.pay,'دفعة'],[L.co,'أمر تعديل'],[L.vio,'مخالفة']].filter(x=>x[0].length);if(parts.length)B.push(`مرتبط بـ ${parts.map(x=>cnt(...x)).join('، ')}.`)}
+  if(t==='contract'){const ap=L.pay.filter(y=>y.status==='معتمدة'||y.status==='مصروفة'),oth=L.pay.length-ap.length;
+    if(ap.length)B.push(`ارتبطت به ${cnt(ap,'دفعة معتمدة/مصروفة')} — يُحفظ أثرها المالي.`);
+    if(oth)B.push(`ارتبطت به ${num(oth)} دفعة أخرى (قيد التدقيق أو مرفوضة).`);
+    if(L.co.length)B.push(`ارتبط به ${cnt(L.co,'أمر تعديل')}.`);
+    if(L.vio.length)B.push(`ارتبطت به ${cnt(L.vio,'مخالفة')}.`);
+    if(r.ap&&(r.ap.st==='approved'||r.ap.st==='rejected'))B.push(`صدر بشأنه قرار ${r.ap.st==='approved'?'اعتماد':'رفض'} نهائي في دورة الاعتماد.`)}
+  if(['payment','co','violation'].includes(t)&&(r.status!==STL[t][0]||r.lk))B.push(`تجاوز مرحلة الإدخال الأولي (الحالة: «${r.status}»${r.lk&&r.status===STL[t][0]?' بعد إجراءات لاحقة':''}) — لا يُحذف بعد اعتماده أو اتخاذ قرار بشأنه.`);
+  if(L.task&&L.task.length)B.push(`مرتبط بـ ${cnt(L.task,'تكليف')}.`);
+  if(L.asg&&L.asg.length)B.push(`مسند كنطاق متابعة في ${cnt(L.asg,'صلاحية')} — تُسحب من شاشة صلاحيات المتابعة أولاً.`);
+  return B;
+}
+function arcBlockers(t,r){const B=[];
+  if(t==='ministry'){const a=S.entities.filter(e=>e.ministryId===r.id&&!e.arc);if(a.length)B.push(`تضم ${cnt(a,'جهة تابعة نشطة')}: ${a.map(e=>'«'+e.name+'»').join('، ')} — تُؤرشف الجهات أولاً.`)}
+  if(t==='entity'){const a=S.projects.filter(p=>p.entityId===r.id&&!p.arc);if(a.length)B.push(`تضم ${cnt(a,'مشروع نشط')}: ${a.map(p=>'«'+p.name+'»').join('، ')} — تُؤرشف المشاريع أولاً.`)}
+  return B}
+function arcWarn(t,r){if(t!=='project'&&t!=='contract')return '';const L=links(t,r),parts=[[L.con||[],'عقد'],[L.pay,'دفعة'],[L.co,'أمر تعديل'],[L.vio,'مخالفة']].filter(x=>x[0].length);
+  return parts.length?`<div class="alert wa" style="margin:10px 0 0"><span>⚠ يرتبط بهذا السجل ${parts.map(x=>cnt(...x)).join('، ')}. ستُخفى جميعها من القوائم النشطة ومؤشرات الأداء تبعاً لأرشفته، وتعود باستعادته.</span></div>`:''}
+function actCell(t,r){const u=cur();if(!can.arc(u))return isArc(t,r)?`<span class="b b-arc">مؤرشف</span><div class="ctx">${esc(arcTxt(t,r))}</div>`:'';
+  const A=(op,l,c)=>`<button class="btn ${c} sm" data-act="lc" data-op="${op}" data-t="${t}" data-id="${r.id}">${l}</button>`;
+  if(isArc(t,r))return `<span class="b b-arc">مؤرشف</span><div class="ctx">${esc(arcTxt(t,r))}</div><div class="acts" style="margin-top:4px">${r.arc?A('res','استعادة','s'):''}${can.del(u)?A('del','حذف نهائي','dg'):''}</div>`;
+  return `<div class="acts">${A('arc','أرشفة','s')}${can.del(u)?A('del','حذف نهائي','dg'):''}</div>`}
+function lcDlg(op,t,id){
+  const u=cur(),T=TYPES[t],r=byId(T.col,id);if(!r)return;
+  if(op==='del'&&!can.del(u))return deny('الحذف النهائي محصور في المدير العام.',`محاولة حذف نهائي: ${T.l} «${rName(t,r)}»`);
+  if(op!=='del'&&!can.arc(u))return deny('الأرشفة والاستعادة متاحة للمدير العام ومديري الإدارات الفرعية فقط.',`محاولة ${OPN[op]}: ${T.l} «${rName(t,r)}»`);
+  if(!V(true)[T.col].some(x=>x.id===id))return deny('هذا العنصر خارج نطاق اطلاعك.','محاولة '+OPN[op]);
+  let B=[];
+  if(op==='del')B=delBlockers(t,r);
+  if(op==='arc'){if(isArc(t,r))return toast('السجل مؤرشف مسبقاً.','wa');B=arcBlockers(t,r)}
+  if(op==='res'){if(!r.arc)return toast('السجل مؤرشف تبعاً لأصله؛ استعد الأصل أولاً.','wa');const pr=PARENT[t]&&PARENT[t](r);if(pr&&isArc(pr[0],pr[1]))B.push(`${TYPES[pr[0]].l} «${rName(pr[0],pr[1])}» الذي يتبعه هذا السجل مؤرشف — يُستعاد أولاً.`)}
+  const hd=`<div class="meta"><div><span>نوع الكيان</span><b>${T.l}</b></div><div><span>الاسم</span><b>${esc(rName(t,r))}</b></div><div><span>الرقم المرجعي</span><b>${esc(refNo(t,r))}</b></div><div><span>الحالة</span><b>${r.status?bd(r.status):isArc(t,r)?'<span class="b b-arc">مؤرشف</span>':'نشط'}</b></div></div>`;
+  if(B.length){addLog('محاولة مرفوضة','deny',`${OPN[op]}: ${T.l} «${rName(t,r)}» — لعدم استيفاء قيود السلامة الهرمية`,t==='project'?r.id:r.projectId||'');save();renderChrome();
+    return dlg(`تعذّر تنفيذ ${OPN[op]}`,hd+`<div class="sec2"><b style="color:var(--bad)">⛔ لا يجوز تنفيذ «${OPN[op]}» على هذا السجل (${T.l}) لعدم استيفاء قيود السلامة الهرمية:</b><ul class="blk">${B.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+     ${op==='del'&&!isArc(t,r)&&!arcBlockers(t,r).length?`<p class="ctx" style="margin-top:12px">البديل الرقابي المعتمد: <b>الأرشفة</b>، للحفاظ على الأثر المالي والرقابي والسجل التاريخي.</p>`:''}</div>
+     <div class="tr" style="margin-top:14px">${op==='del'&&!isArc(t,r)&&!arcBlockers(t,r).length?`<button class="btn" data-act="lc" data-op="arc" data-t="${t}" data-id="${id}">أرشفة بدلاً من الحذف</button>`:''}<button class="btn s" data-act="close">إغلاق</button></div>`)}
+  dlg(`تأكيد ${OPN[op]} — ${T.l}`,hd+(op==='arc'?arcWarn(t,r):'')+
+   (op==='del'?`<div class="alert" style="margin:10px 0 0"><span>⚠ الحذف النهائي لا يمكن التراجع عنه، ويُزال السجل من المنظومة. يبقى قيد الحذف وسببه في سجل متابعة الإجراءات.</span></div>`:'')+
+   `<form id="lcF" data-op="${op}" data-t="${t}" data-id="${id}" class="sec2"><label class="fl">سبب ${OPN[op]} *<textarea name="why" rows="3" placeholder="اكتب سبباً واضحاً يُوثَّق في سجل المتابعة"></textarea></label><div class="err" id="lerr"></div>
+   <div class="tr"><button class="btn${op==='del'?' dg':''}">تأكيد ${OPN[op]}</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>`);
+}
+function lcDo(op,t,id,why){
+  const u=cur(),T=TYPES[t],r=byId(T.col,id);if(!r)return;
+  const ok=op==='del'?can.del(u)&&!delBlockers(t,r).length:can.arc(u)&&(op==='arc'?!isArc(t,r)&&!arcBlockers(t,r).length:!!r.arc);
+  if(!ok){closeModal();return deny('تعذّر التنفيذ: الصلاحية أو قيود السلامة الهرمية غير مستوفاة.','محاولة '+OPN[op])}
+  const nm=rName(t,r),pj=t==='project'?r.id:r.projectId||'';
+  if(op==='del')S[T.col]=S[T.col].filter(x=>x.id!==id);
+  if(op==='arc')r.arc={at:Date.now(),by:me,reason:why};
+  if(op==='res')delete r.arc;
+  addLog(OPN[op],t,`${nm} — المرجع: ${refNo(t,r)}`,pj,{op,reason:why,ref:t+':'+id,role:u.title,dept:u.dept||''});
+  save();closeModal();if(op==='del'&&R.v==='project'&&R.id===id)R={v:'list',t:'project'};render();
+  toast(`✓ تم تنفيذ «${OPN[op]}» على ${T.l} «${nm}» ووُثّق الإجراء في سجل المتابعة.`);
+}
+
+/* ===== تعديل أسماء الكيانات (المدير العام ومدراء الإدارات الفرعية) ===== */
+const DENY_REN='تعديل أسماء الوزارات والجهات والمشاريع والعقود والدفعات وأوامر التعديل والمخالفات مقصور على المدير العام ومدراء الإدارات الفرعية.';
+const refProj=(t,r)=>t==='project'?r.id:r.projectId||'';
+function renameDlg(t,id){
+  const u=cur(),T=TYPES[t],r=byId(T.col,id);
+  if(!can.rename(u))return deny(DENY_REN,`محاولة تعديل ${NL[t]}${r?': '+r[NK[t]]:''}`);
+  if(r&&isArc(t,r))return toast('السجل مؤرشف ومجمّد؛ استعده من الأرشيف أولاً لتعديل اسمه.','wa');
+  if(!r||!D[T.col].some(x=>x.id===id))return deny('هذا العنصر خارج نطاق اطلاعك.','محاولة تعديل اسم');
+  const hist=S.log.filter(l=>l.type==='rename'&&l.ref===t+':'+id).sort((a,b)=>b.t-a.t);
+  dlg(`تعديل ${NL[t]}`,`<form id="renF" data-t="${t}" data-id="${id}"><div class="fg">
+   <label class="fl w">${NL[t]} الحالي<input value="${esc(r[NK[t]])}" readonly disabled></label>
+   <label class="fl w">${NL[t]} الجديد *<input name="nw" value="${esc(r[NK[t]])}" maxlength="200" required></label></div>
+   <p class="ctx">يُحدَّث الاسم فوراً في جميع الجداول والملفات والبيانات المرتبطة، ويُوثَّق التعديل في سجل متابعة الإجراءات (الاسم القديم والجديد، المعدِّل ودوره، التاريخ والوقت).</p>
+   <div class="err" id="rerr"></div><div class="tr"><button class="btn">حفظ الاسم الجديد</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>
+   ${hist.length?`<div class="sec2"><h2>سجل تعديلات الاسم (${num(hist.length)})</h2><ul class="tl">${hist.map(l=>`<li>من «${esc(l.old)}» إلى «${esc(l.nw)}»<div class="ctx">${esc(U(l.uid).name)} — ${esc(U(l.uid).title)} · ${ts(l.t)}</div></li>`).join('')}</ul></div>`:''}`);
+  const i=$('#renF [name=nw]');i.focus();i.select();
+}
+
+/* ===== النماذج والنوافذ ===== */
+function dlg(title,body){$('#modal').innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><div class="dh"><h2>${title}</h2><button class="btn s sm" data-act="close">إغلاق</button></div><div class="db">${body}</div></div>`;$('#modal').hidden=false;setTimeout(()=>$('#modal .db input,#modal .db select,#modal .db textarea,#modal .db .btn')?.focus(),30)}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML='';F=null}
+function ask(title,msg,fn){CF=fn;dlg(title,`<form id="cfF"><p style="margin:0">${msg}</p><div class="tr" style="margin-top:16px"><button class="btn dg">تأكيد</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>`)}
+function openForm(t,ctx){
+  const u=cur();
+  if(!can.create(u))return deny(`لا يملك دور «${u.title}» صلاحية إنشاء ${TYPES[t].l}. الإنشاء متاح للمدير العام والأمانة الإدارية ومدراء الإدارات الفرعية.`,`محاولة إنشاء ${TYPES[t].l}`);
+  const T=TYPES[t];
+  dlg('إضافة '+T.l,`<form id="frm" novalidate>${T.d?`<p class="ctx" style="margin:0 0 10px">موقع ${T.l} في التسلسل الهرمي</p><div class="fg" id="cas"></div><hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">`:''}
+   <div class="fg">${T.f.map(([k,l,ty,req,opts])=>`<label class="fl${ty==='area'||ty==='file'?' w':''}">${l}${req?' *':''}${ty==='sel'?`<select name="${k}">${opts.map(o=>`<option>${o}</option>`).join('')}</select>`:ty==='area'?`<textarea name="${k}" rows="3"></textarea>`:ty==='file'?`<input type="file" name="${k}" multiple>`:`<input name="${k}" type="${ty==='date'?'date':ty==='text'?'text':'number'}"${ty==='num'?' min="0"':''}${k==='date'||k==='recv'?` value="${today()}" max="${today()}"`:''}>`}</label>`).join('')}</div>
+   <div class="err" id="ferr" role="alert"></div><div class="tr" style="margin-top:6px"><button class="btn">حفظ وتسجيل الإجراء</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>`);
+  F={t,ctx:{m:ctx.m||'',e:ctx.e||'',p:ctx.p||'',c:ctx.c||''}};
+  if(T.d)cas();
+}
+function cas(){
+  const d=TYPES[F.t].d,c=F.ctx,o=(a,v,lb)=>a.map(x=>`<option value="${x.id}"${x.id===v?' selected':''}>${esc(lb(x))}</option>`).join('');
+  if(!D.ministries.some(x=>x.id===c.m))c.m=D.ministries[0]?.id||'';
+  const es=D.entities.filter(x=>x.ministryId===c.m);if(d>=2&&!es.some(x=>x.id===c.e))c.e=es[0]?.id||'';
+  const ps=D.projects.filter(x=>x.entityId===c.e);if(d>=3&&!ps.some(x=>x.id===c.p))c.p=ps[0]?.id||'';
+  const cs=D.contracts.filter(x=>x.projectId===c.p);
+  if(d>=4&&!cs.some(x=>x.id===c.c))c.c=F.t==='violation'?'':cs[0]?.id||'';
+  let h=`<label class="fl">الوزارة *<select data-cas="m">${o(D.ministries,c.m,x=>x.name)}</select></label>`;
+  if(d>=2)h+=`<label class="fl">الجهة التابعة *<select data-cas="e">${o(es,c.e,x=>x.name)||'<option value="">لا توجد جهات</option>'}</select></label>`;
+  if(d>=3)h+=`<label class="fl">المشروع *<select data-cas="p">${o(ps,c.p,x=>x.name)||'<option value="">لا توجد مشاريع</option>'}</select></label>`;
+  if(d>=4)h+=`<label class="fl">العقد${F.t==='violation'?'':' *'}<select data-cas="c">${F.t==='violation'?'<option value="">— على مستوى المشروع —</option>':''}${o(cs,c.c,x=>x.no+' — '+x.title)||(F.t==='violation'?'':'<option value="">لا توجد عقود</option>')}</select></label>`;
+  $('#cas').innerHTML=h;
+}
+function submitForm(fd){
+  const t=F.t,T=TYPES[t],c=F.ctx,r={},err=[];
+  for(const [k,l,ty,req] of T.f){if(ty==='file')continue;const v=(fd.get(k)||'').toString().trim();if(req&&v==='')err.push(`«${l}» حقل إلزامي`);r[k]=ty==='num'||ty==='sgn'?(v===''?0:+v):v;
+    if(ty==='num'&&r[k]<0)err.push(`«${l}» لا يقبل قيمة سالبة`)}
+  const need=[[],['m'],['m','e'],['m','e','p'],t==='violation'?['m','e','p']:['m','e','p','c']][T.d];
+  if(need.some(k=>!c[k]))err.push('حدّد موقع العنصر كاملاً في التسلسل الهرمي');
+  if('progress' in r&&r.progress>100)err.push('نسبة الإنجاز يجب أن تكون بين 0 و100');
+  if(r.start&&r.end&&r.end<r.start)err.push('تاريخ الانتهاء يسبق تاريخ البدء');
+  if(r.recv&&r.recv>today())err.push('تاريخ الاستلام لا يكون في المستقبل');
+  if(t==='contract'&&!(r.value>0))err.push('قيمة العقد يجب أن تكون أكبر من صفر');
+  if(t==='ministry'&&S.ministries.some(x=>x.name===r.name))err.push('الوزارة مسجلة مسبقاً');
+  if(t==='contract'&&S.contracts.some(x=>x.no===r.no))err.push(`رقم العقد ${r.no} مسجل مسبقاً`);
+  if(t==='payment'&&c.c){const k=con(c.c),cap=k.value+sum(S.cos.filter(o=>o.contractId===k.id&&o.status==='معتمد'),o=>o.value),used=sum(S.payments.filter(y=>y.contractId===k.id&&y.status!=='مرفوضة'),y=>y.amount);
+    if(S.payments.some(y=>y.contractId===k.id&&y.no===r.no))err.push(`المستخلص «${r.no}» مسجل مسبقاً على هذا العقد`);
+    if(!(r.amount>0))err.push('مبلغ الدفعة يجب أن يكون أكبر من صفر');
+    else if(used+r.amount>cap)err.push(`مبلغ الدفعة يتجاوز الرصيد المتبقي من قيمة العقد المعدلة (${mny(cap-used)})`)}
+  if(err.length){$('#ferr').innerHTML=err.map(esc).join('<br>');return}
+  r.id={ministry:'m',entity:'e',project:'p',contract:'c',payment:'y',co:'o',violation:'v'}[t]+(++S.seq);r.createdBy=me;r.created=today();
+  if(t==='entity')r.ministryId=c.m;if(t==='project')r.entityId=c.e;if(t==='contract'){r.projectId=c.p;const fs=fd.getAll('docs').filter(x=>x&&x.name);r.status='قيد الفحص';r.ap={st:'pending',recv:fs.length?(r.recv||today()):(r.recv||''),docs:fs.map(x=>({n:x.name,sz:x.size,at:Date.now(),by:me}))};delete r.recv}if(T.d===4){r.projectId=c.p;r.contractId=c.c||''}
+  S[T.col].push(r);
+  const lab=r.name||(t==='contract'?`${r.no} — ${r.title}`:t==='violation'?`${r.kind}${r.contractId?' — '+con(r.contractId).no:''}`:`${r.no} — ${con(r.contractId).no}`);
+  addLog('إنشاء',t,lab,t==='project'?r.id:r.projectId);save();closeModal();
+  if(t==='ministry'||t==='entity'){R={v:'list',t};FL[t]={q:'',m:t==='entity'?c.m:'',e:'',p:'',s:'',d:''}}else R={v:'project',id:t==='project'?r.id:r.projectId,tab:t==='project'?'contract':t};
+  render();toast(`✓ تم إنشاء ${T.l} «${lab}» وتسجيله في سجل الإجراءات لمتابعة الأمانة الإدارية.`);
+}
+let tt;function toast(m,k){const t=$('#toast');t.textContent=m;t.className='on '+(k||'');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),k==='err'?4800:3200)}
+
+/* ===== الأحداث ===== */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,u=cur();
+  if(b.closest('#modal')&&['open','drill','go'].includes(a))closeModal();
+  if(a==='ren'){renameDlg(b.dataset.t,b.dataset.id);return}
+  if(a==='lc'){lcDlg(b.dataset.op,b.dataset.t,b.dataset.id);return}
+  if(a==='contract'){contractDlg(b.dataset.id);return}
+  if(a==='apf'||a==='tkf'){const k=a==='apf'?'approval':'task';FL[k]={q:'',m:'',e:'',p:'',s:b.dataset.s,d:''};render();return}
+  if(a==='mfold'){MB.f=b.dataset.f;MB.sel='';render();return}
+  if(a==='compose'){compose();return}
+  if(a==='mreply'){compose(b.dataset.id,!!b.dataset.all);return}
+  if(a==='selgrp'){const xs=[...document.querySelectorAll(`#cmpF input[data-g="${b.dataset.g}"]`)],all=xs.every(x=>x.checked);xs.forEach(x=>x.checked=!all);return}
+  if(['mopen','mflag','munread','march'].includes(a)){const m=S.msgs.find(x=>x.id===b.dataset.id);if(!m||!inMail(m,me))return;
+    if(a==='mopen'){MB.sel=m.id;if(m.to.includes(me)&&!(m.read||{})[me]){(m.read=m.read||{})[me]=Date.now();save()}}
+    if(a==='mflag'){m.flag=m.flag||{};const c=m.flag[me]||'';m.flag[me]=c===''?'للمتابعة':c==='للمتابعة'?'تمت المتابعة':'';save();toast(m.flag[me]?`✓ حالة الرسالة: ${m.flag[me]}`:'أُلغيت حالة المتابعة.')}
+    if(a==='munread'){if(m.read)delete m.read[me];MB.sel='';save();toast('عُلّمت الرسالة كغير مقروءة.')}
+    if(a==='march'){m.arch=m.arch||{};const was=m.arch[me];if(was)delete m.arch[me];else m.arch[me]=1;MB.sel='';save();toast(was?'✓ أُعيدت الرسالة من الأرشيف.':'✓ أُرشفت الرسالة.')}
+    render();return}
+  if(a==='annnew'){annForm();return}
+  if(a==='annwd'){const x=S.ann.find(y=>y.id===b.dataset.id);if(!x)return;if(!(x.by===me||u.role==='gm'))return deny('سحب الإعلان لناشره أو للمدير العام.','محاولة سحب إعلان');
+    ask('تأكيد سحب الإعلان',`سيُسحب الإعلان «${esc(x.title)}» ولن يظهر لمنسوبي الإدارة.`,()=>{S.ann=S.ann.filter(y=>y.id!==x.id);addLog('سحب إعلان','ann',x.title,'',{dept:u.dept});save();render();toast('✓ سُحب الإعلان.')});return}
+  if(a==='task'){taskDlg(b.dataset.id);return}
+  if(a==='tasknew'){taskForm();return}
+  if(a==='go'){const v=b.dataset.v;R=['dash','perms','msgs','ann'].includes(v)?{v}:{v:'list',t:v};render();scrollTo(0,0);return}
+  if(a==='drill'){const t=b.dataset.t;FL[t]={q:'',m:b.dataset.m||'',e:b.dataset.e||'',p:'',s:'',d:''};R={v:'list',t};render();scrollTo(0,0);return}
+  if(a==='open'){R={v:'project',id:b.dataset.id,tab:'contract'};render();scrollTo(0,0);return}
+  if(a==='tab'){R.tab=b.dataset.t;render();return}
+  if(a==='sort'){const so=SO[b.dataset.k];so.dir=so.h===b.dataset.h?-so.dir:1;so.h=b.dataset.h;render();return}
+  if(a==='clr'){FL[b.dataset.k]={q:'',m:'',e:'',p:'',s:'',d:'',arc:(FL[b.dataset.k]||{}).arc||''};render();return}
+  if(a==='add'){openForm(b.dataset.t,b.dataset);return}
+  if(a==='close'){closeModal();return}
+  if(a==='as'){me=b.dataset.u;FL={};SO={};MB={f:'in',q:'',st:'',sel:''};R={v:'dash'};save();render();toast('أنت الآن تعاين المنظومة بصلاحيات '+U(me).name+' — '+U(me).title);return}
+  if(a==='assign'){const uid=b.dataset.u,s=U(uid);if(!can.assign(u)||s.dept!==u.dept)return deny('منح صلاحيات المتابعة من اختصاص مدير إدارة الموظف فقط.','محاولة منح صلاحية');
+    const m=$('#am-'+uid).value,e=$('#ae-'+uid).value,p=$('#ap-'+uid).value,level=p?'project':e?'entity':'ministry',targetId=p||e||m;
+    if(S.assignments.some(x=>x.userId===uid&&x.level===level&&x.targetId===targetId))return toast('تنبيه: هذه الصلاحية ممنوحة مسبقاً لهذا الموظف.','wa');
+    const x={id:'a'+(++S.seq),userId:uid,level,targetId,by:me,date:today()};S.assignments.push(x);
+    addLog('منح صلاحية','assign',`${s.name} ← ${LV[level]}: ${lvName(x)}`,level==='project'?targetId:'',{dept:u.dept});save();render();toast(`✓ مُنح ${s.name} صلاحية متابعة ${LV[level]} «${lvName(x)}».`);return}
+  if(a==='unassign'){const x=S.assignments.find(y=>y.id===b.dataset.id);if(!x)return;if(!can.assign(u)||U(x.userId).dept!==u.dept)return deny('سحب الصلاحيات من اختصاص مدير إدارة الموظف فقط.','محاولة سحب صلاحية');
+    ask('تأكيد سحب الصلاحية',`سيتم سحب صلاحية متابعة ${LV[x.level]} «${esc(lvName(x))}» من ${esc(U(x.userId).name)}، ولن يطّلع على بياناتها بعد الآن.`,()=>{S.assignments=S.assignments.filter(y=>y.id!==x.id);addLog('سحب صلاحية','assign',`${U(x.userId).name} ← ${LV[x.level]}: ${lvName(x)}`,x.level==='project'?x.targetId:'',{dept:u.dept});save();render();toast('✓ تم سحب الصلاحية وتسجيل الإجراء.')});return}
+  if(a==='review'){if(!can.review(u))return deny('اعتماد مراجعة الإجراءات من اختصاص الأمانة الإدارية.','محاولة مراجعة إجراء');const l=S.log.find(x=>x.id===b.dataset.id);
+    dlg('مراجعة الأمانة الإدارية',`<form id="revF" data-id="${l.id}"><p style="margin:0"><b>${esc(l.act)}:</b> ${esc(l.label)}</p><p class="ctx">${esc(U(l.uid).name)} · ${DN[deptOf(l)]} · ${ts(l.t)}</p><label class="fl" style="margin-top:10px">ملاحظة المراجعة (اختياري)<textarea name="n" rows="3" placeholder="مثال: تمت المطابقة، أو أُحيل للمدير العام للعلم"></textarea></label><div class="tr" style="margin-top:14px"><button class="btn">اعتماد المراجعة</button><button type="button" class="btn s" data-act="close">إلغاء</button></div></form>`);return}
+  if(a==='reset'){ask('إعادة تعيين البيانات التجريبية','ستُحذف جميع الإضافات والتعديلات والصلاحيات الممنوحة، وتعود المنظومة إلى بياناتها التجريبية الأولية. هل تريد المتابعة؟',()=>{S=SEED();FL={};SO={};MB={f:'in',q:'',st:'',sel:''};R={v:'dash'};save();render();toast('✓ أُعيدت البيانات التجريبية إلى حالتها الأولية.')});return}
+});
+$('#modal').addEventListener('click',ev=>{if(ev.target.id==='modal')closeModal()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#modal').hidden)closeModal()});
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.id==='tk-lt'){fillTg();return}
+  if(t.id==='mst'){MB.st=t.value;render();return}
+  if(t.id==='role'){me=t.value;FL={};SO={};MB={f:'in',q:'',st:'',sel:''};save();render();toast('تم التبديل إلى '+U(me).name+' — '+uLabel(U(me)));return}
+  if(t.matches('select.st')){const ty=t.dataset.t,r=S[TYPES[ty].col].find(x=>x.id===t.dataset.id);if(!r)return;
+    if(!can.status(cur())){render();return deny('تعديل الحالات خارج صلاحيات دورك.','محاولة تعديل حالة')}
+    const old=r.status,nv=t.value;t.value=old;
+    ask('تأكيد تعديل الحالة',`تعديل حالة «${esc(r.name||r.no||r.kind)}» من «${esc(old)}» إلى «${esc(nv)}».`,()=>{r.status=nv;r.lk=1;addLog('تعديل حالة',ty,`${r.name||r.no||r.kind}${r.contractId?' — '+con(r.contractId).no:''}: ${old} ← ${nv}`,ty==='project'?r.id:r.projectId);save();render();toast('✓ تم تعديل الحالة وتسجيل الإجراء.')});return}
+  if(t.dataset.fk){const f=FL[t.dataset.fk];f[t.dataset.ff]=t.value;if(t.dataset.ff==='m'){f.e='';f.p=''}if(t.dataset.ff==='e')f.p='';render();return}
+  if(t.dataset.cas){F.ctx[t.dataset.cas]=t.value;const o=['m','e','p','c'];o.slice(o.indexOf(t.dataset.cas)+1).forEach(k=>F.ctx[k]='');cas();return}
+  if(t.dataset.asgsel){fillAsg(t.dataset.asgsel,t.id.startsWith('am-')?'m':'e');return}
+});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='mq'){MB.q=t.value;const pos=t.selectionStart;render();const n=$('#mq');n.focus();n.setSelectionRange(pos,pos);return}if(t.dataset.qk){FL[t.dataset.qk].q=t.value;const pos=t.selectionStart;render();const n=$('#q-'+t.dataset.qk);if(n){n.focus();n.setSelectionRange(pos,pos)}}});
+document.addEventListener('submit',ev=>{
+  ev.preventDefault();const f=ev.target;
+  if(f.id==='frm')submitForm(new FormData(f));
+  if(f.id==='cfF'){const fn=CF;CF=null;closeModal();fn&&fn()}
+  if(f.id==='lcF'){const why=new FormData(f).get('why').toString().trim();if(why.length<5){$('#lerr').textContent='سبب الإجراء إلزامي (5 أحرف على الأقل).';return}lcDo(f.dataset.op,f.dataset.t,f.dataset.id,why);return}
+  if(f.id==='renF'){const t=f.dataset.t,T=TYPES[t],r=byId(T.col,f.dataset.id),u=cur(),nw=new FormData(f).get('nw').toString().replace(/\s+/g,' ').trim();
+    if(!can.rename(u)){closeModal();return deny(DENY_REN,'محاولة تعديل '+NL[t])}
+    if(!r)return;const old=r[NK[t]];
+    if(nw.length<3){$('#rerr').textContent='الاسم الجديد إلزامي ولا يقل عن 3 أحرف.';return}
+    if(nw===old){$('#rerr').textContent='الاسم الجديد مطابق للاسم الحالي.';return}
+    const sib=S[T.col].filter(x=>x.id!==r.id&&(t==='entity'?x.ministryId===r.ministryId:t==='project'?x.entityId===r.entityId:t==='ministry'?true:x.projectId===r.projectId));
+    if(sib.some(x=>String(x[NK[t]]).trim()===nw)){$('#rerr').textContent=`الاسم مستخدم لعنصر آخر من «${T.pl}» ضمن المستوى ذاته؛ اختر اسماً مميزاً.`;return}
+    r[NK[t]]=nw;
+    addLog('تعديل اسم','rename',`${T.l}: من «${old}» إلى «${nw}»`,refProj(t,r),{ref:t+':'+r.id,ent:t,old,nw,role:u.title,dept:u.dept||''});
+    save();closeModal();render();toast(`✓ عُدّل ${NL[t]} إلى «${nw}» ووُثّق التعديل في سجل الإجراءات.`)}
+  if(f.id==='docF'){const c=con(f.dataset.id),fd=new FormData(f),fs=fd.getAll('f').filter(x=>x&&x.name),rv=fd.get('recv');
+    if(!can.docs(cur()))return deny('إرفاق مستندات العقود خارج صلاحيات دورك.','محاولة إرفاق مستندات');
+    if(rv!==null&&(!rv||rv>today())){$('#derr').textContent='تاريخ الاستلام إلزامي ولا يكون في المستقبل.';return}
+    if(!fs.length){$('#derr').textContent='أرفق مستنداً واحداً على الأقل.';return}
+    const start=!(c.ap.recv&&c.ap.docs.length);if(rv)c.ap.recv=rv;c.ap.docs.push(...fs.map(x=>({n:x.name,sz:x.size,at:Date.now(),by:me})));
+    addLog('إرفاق مستندات','approval',`${c.no} — ${num(fs.length)} مستند${start?' (بدء احتساب مهلة الـ 30 يوماً من '+c.ap.recv+')':''}`,c.projectId);save();render();contractDlg(c.id);toast(start?'✓ سُجّل الاستلام وبدأ احتساب مهلة الاعتماد.':'✓ أُرفقت المستندات.')}
+  if(f.id==='decF'){const c=con(f.dataset.id),d=ev.submitter&&ev.submitter.value,n=new FormData(f).get('n').toString().trim();
+    if(!can.approve(cur()))return deny('قرار اعتماد العقود من صلاحية المدير العام ومدير إدارة فحص العقود.','محاولة اعتماد عقد');
+    if(d==='reject'&&!n){$('#cerr').textContent='يجب توضيح سبب الرفض في ملاحظة القرار.';return}
+    const i=apInfo(c);
+    ask(d==='approve'?'تأكيد الموافقة على العقد':'تأكيد رفض العقد',`سيُسجَّل قرار ${d==='approve'?'الموافقة':'الرفض'} على العقد ${esc(c.no)} باسمك وبتاريخ ووقت التنفيذ، ويُغلق مؤشر المهلة${i.late?` وعداد التأخير (${dayW(i.late)})`:''} نهائياً.`,()=>{
+      c.ap.st=d==='approve'?'approved':'rejected';c.ap.at=Date.now();c.ap.by=me;c.ap.note=n;c.status=d==='approve'?'سارٍ':'مرفوض';const el=days(c.ap.recv,today());
+      addLog(d==='approve'?'اعتماد عقد':'رفض عقد','approval',`${c.no} — بعد ${dayW(el)} من الاستلام ${el>AP_LIMIT?`(متأخر ${dayW(el-AP_LIMIT)})`:'(ضمن المهلة)'}`,c.projectId);save();render();toast(`✓ ${d==='approve'?'اعتُمد':'رُفض'} العقد ${c.no} وأُغلق المؤشر.`)})}
+  if(f.id==='cmpF'){const fd=new FormData(f),to=fd.getAll('to'),subj=fd.get('subj').trim(),body=fd.get('body').trim(),p=f.dataset.re&&S.msgs.find(x=>x.id===f.dataset.re);
+    if(!to.length||!subj||!body){$('#merr').textContent='حدّد مستلماً واحداً على الأقل واكتب الموضوع ونص الرسالة.';return}
+    const m={id:'g'+(++S.seq),from:me,to,subj,body,t:Date.now(),th:p?(p.th||p.id):'',read:{},flag:{},arch:{}};S.msgs.push(m);save();closeModal();MB={f:'out',q:'',st:'',sel:m.id};R={v:'msgs'};render();toast(`✓ أُرسلت الرسالة إلى ${num(to.length)} مستلم.`)}
+  if(f.id==='annF'){const u=cur(),fd=new FormData(f),title=fd.get('title').trim(),body=fd.get('body').trim();
+    if(!can.ann(u))return deny('نشر الإعلانات خارج صلاحيات دورك.','محاولة نشر إعلان');
+    if(!title||!body){$('#aerr').textContent='العنوان والنص إلزاميان.';return}
+    const a={id:'n'+(++S.seq),by:me,aud:fd.get('aud'),prio:fd.get('prio'),pin:fd.get('pin')?1:0,title,body,t:Date.now(),read:{}};S.ann.push(a);
+    addLog('نشر إعلان','ann',`${title} — ${AUD[a.aud]}`,'',{dept:u.dept});save();closeModal();R={v:'ann'};render();toast(`✓ نُشر الإعلان إلى ${num(annAud(a).length)} من منسوبي الإدارة.`)}
+  if(f.id==='tkF'){const u=cur(),fd=new FormData(f),to=fd.getAll('to'),title=fd.get('title').trim(),desc=fd.get('desc').trim(),due=fd.get('due'),lt=fd.get('lt'),other=(fd.get('other')||'').trim(),err=[];
+    if(!can.task(u))return deny('إصدار التكليفات من صلاحية مدير الإدارة الفرعية فقط.','محاولة إصدار تكليف');
+    if(!title)err.push('عنوان التكليف إلزامي');if(!to.length)err.push('حدّد مكلَّفاً واحداً على الأقل');if(!desc)err.push('وصف التكليف إلزامي');if(!due||due<today())err.push('الموعد المستهدف لا يسبق تاريخ اليوم');if(lt==='other'&&!other)err.push('اكتب الموضوع العام أو الخارجي');
+    if(err.length){$('#kerr').innerHTML=err.map(esc).join('<br>');return}
+    const k={id:'k'+(++S.seq),by:me,dept:u.dept,to,title,desc,due,prio:fd.get('prio'),status:'جديد',t:Date.now(),link:lt==='other'?{t:'other',other}:{t:lt,id:fd.get('lid')},upd:[]};S.tasks.push(k);
+    const miss=to.filter(x=>!canSee(U(x),k.link));
+    addLog('تكليف','task',`${title} ← ${to.map(x=>U(x).name).join('، ')}`,lkProj(k.link),{dept:u.dept});save();closeModal();R={v:'list',t:'task'};render();
+    toast(miss.length?`✓ صدر التكليف. تنبيه: ${miss.map(x=>U(x).name).join('، ')} لا يملك صلاحية متابعة العنصر المرتبط — امنحه الصلاحية من شاشة صلاحيات المتابعة.`:'✓ صدر التكليف وظهر لدى المكلَّفين.',miss.length?'wa':'')}
+  if(f.id==='tuF'){const k=S.tasks.find(x=>x.id===f.dataset.id),u=cur(),fd=new FormData(f),st=fd.get('st'),n=fd.get('n').trim();
+    if(!k||!(k.to.includes(me)||(u.role==='mgr'&&u.dept===k.dept)))return deny('تحديث التكليف للمكلَّف أو لمدير الإدارة فقط.','محاولة تحديث تكليف');
+    if(st===k.status&&!n){$('#terr').textContent='غيّر الحالة أو أضف ملاحظة متابعة.';return}
+    k.upd.push({uid:me,t:Date.now(),st:st!==k.status?st:'',text:n||'تحديث حالة التنفيذ'});k.status=st;
+    addLog('تحديث تكليف','task',`${k.title}: ${st}`,lkProj(k.link),{dept:k.dept});save();render();taskDlg(k.id);toast('✓ حُدّث التكليف وظهر التحديث لدى الإدارة.')}
+  if(f.id==='revF'){const l=S.log.find(x=>x.id===f.dataset.id);if(l&&can.review(cur())){l.rev={by:me,t:Date.now(),note:new FormData(f).get('n').toString().trim()};save();closeModal();render();toast('✓ اعتُمدت مراجعة الإجراء.')}}
+});
+render();
+}
+</script>
+</body>
+</html>
